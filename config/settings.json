@@ -1,0 +1,18 @@
+{
+  "enableWorkflows": true,
+  "skipWorkflowUsageWarning": true,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/admin/.claude/superpowers/session-start-hook.mjs\"",
+            "async": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+# Local session/project state — not part of the skill backup
+.claude/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

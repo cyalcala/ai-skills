@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "skillFolderHash": "",
+      "installedAt": "2026-02-08T05:12:33.471Z",
+      "updatedAt": "2026-02-08T05:12:33.471Z"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "skillFolderHash": "0d5b74a14bdf3ebcd64f352d06376a2ef05ed296",
+      "pluginName": "example-skills",
+      "installedAt": "2026-08-04T13:52:22.880Z",
+      "updatedAt": "2026-08-04T13:52:22.880Z"
+    },
+    "brand-guidelines": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/brand-guidelines/SKILL.md",
+      "skillFolderHash": "1dc8bd3584b80568edae7da16382363e24ecf0f0",
+      "pluginName": "example-skills",
+      "installedAt": "2026-08-04T13:53:59.049Z",
+      "updatedAt": "2026-08-04T13:53:59.049Z"
+    },
+    "shadcn": {
+      "source": "shadcn/ui",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/shadcn/ui.git",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "skillFolderHash": "0a31c3c2535a62b22bf23a1b10a142178a6b7dbf",
+      "installedAt": "2026-08-04T13:56:49.020Z",
+      "updatedAt": "2026-08-04T13:56:49.020Z"
+    },
+    "excalidraw-diagram-generator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/excalidraw-diagram-generator/SKILL.md",
+      "skillFolderHash": "508522bb5a9950bbbac3c3a680bdc2fed717a5d8",
+      "installedAt": "2026-08-04T14:03:20.592Z",
+      "updatedAt": "2026-08-04T14:03:20.592Z"
+    },
+    "gsap-framer-scroll-animation": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/gsap-framer-scroll-animation/SKILL.md",
+      "skillFolderHash": "b67d31bd2cd4e33cd22874c35ff35c4359fd9b8f",
+      "installedAt": "2026-08-04T14:05:50.555Z",
+      "updatedAt": "2026-08-04T14:05:50.555Z"
+    },
+    "find-docs": {
+      "source": "upstash/context7",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/upstash/context7.git",
+      "skillPath": "skills/find-docs/SKILL.md",
+      "skillFolderHash": "b635cd66f1414befd36d18646561398de2ddab54",
+      "installedAt": "2026-08-04T14:06:59.133Z",
+      "updatedAt": "2026-08-04T14:06:59.133Z"
+    }
+  },
+  "dismissed": {
+    "findSkillsPrompt": true
+  }
+}
