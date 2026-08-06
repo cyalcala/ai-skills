@@ -4,7 +4,7 @@
     "name": "cyalcala",
     "url": "https://github.com/cyalcala"
   },
-  "description": "Cyrus Alcala's personal Claude Code skill backup, installable as a plugin — 88 skills plus the Superpowers priming hook",
+  "description": "Cyrus Alcala's personal Claude Code skill backup, installable as a plugin — 89 skills plus the Superpowers priming hook",
   "plugins": [
     {
       "name": "full-setup",

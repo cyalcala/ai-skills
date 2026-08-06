@@ -2,7 +2,7 @@
 
 Every skill in this backup, grouped by category, with what each one *actually* does (verified by reading the full `SKILL.md`, not just the frontmatter one-liner) and — where two or more skills could both plausibly fire on the same request — a resolution rule for which one wins or how they combine.
 
-This file exists because a personal skill set this size (87 skills) inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster.
+This file exists because a personal skill set this size (89 skills) inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster.
 
 ---
 
@@ -218,7 +218,7 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `codeburn` | npm global CLI (`npx codeburn`) | 0.9.19 | Reads local Claude Code session data and shows token usage, cost breakdown, and session analytics in the terminal. No API keys needed — entirely local. |
 | `claude-mem` | Plugin marketplace (`thedotmack`) | 13.13.1 | Background memory service that passively observes Claude Code sessions and builds a per-project knowledge base in `~/.claude-mem/`. Memory injection starts on the second session in a project. Requires manual worker start: `npx claude-mem start` (dashboard at `http://127.0.0.1:37777`). |
 | `headroom` | Python pip (`headroom-ai[all]`) | 0.34.0 | Context-compression MCP server — summarizes and prioritizes context to maximize what fits in the context window. **MCP registration must be done manually** from a fresh terminal (not inside Claude Code): run `headroom mcp install` or `headroom wrap claude`. |
-| `claude-code-setup` | Official Anthropic plugin (195K installs) | — | Analyzes your codebase (package.json, language files, directory structure) and recommends MCP servers, skills, hooks, subagents, and slash commands tailored to your tech stack. Read-only. Install via: `claude plugin marketplace add anthropics/claude-plugins-official` then `/plugin install claude-code-setup`. |
+| `claude-code-setup` | Official Anthropic plugin (195K installs), installed as skills-directory plugin | 1.0.0 | Analyzes your codebase (package.json, language files, directory structure) and recommends MCP servers, skills, hooks, subagents, and slash commands tailored to your tech stack. Read-only. Contains one skill: `claude-automation-recommender` with 5 reference files covering hooks, MCP servers, plugins, skills, and subagent templates. Invoke via `/claude-code-setup:claude-automation-recommender` or triggered automatically by prompts like "recommend automations" or "help me set up Claude Code". |
 
 ---
 
@@ -243,6 +243,6 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `codeburn` | `npm install -g codeburn` | Token/cost dashboard, local-only |
 | `claude-mem` | `npx @anthropic/claude-mem install` | Background memory, plugin marketplace |
 | `headroom` | `pip install "headroom-ai[all]"` | Context compression MCP — needs manual `headroom mcp install` from a fresh terminal |
-| `claude-code-setup` | `/plugin install claude-code-setup` (official Anthropic) | Codebase analyzer that recommends MCP servers, skills, hooks, subagents |
+| `claude-code-setup` | Skills-directory plugin (from `anthropics/claude-plugins-official`) | Codebase analyzer that recommends MCP servers, skills, hooks, subagents |
 
 Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set.

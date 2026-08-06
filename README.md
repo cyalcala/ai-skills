@@ -10,7 +10,7 @@ This repo is also a **Claude Code plugin marketplace** — you can install it di
 
 | Path | What it is |
 |---|---|
-| `skills/` | All 88 installed skills, full content (registry-installed ones are dereferenced from symlinks so this repo is self-contained) |
+| `skills/` | All 89 installed skills, full content (registry-installed ones are dereferenced from symlinks so this repo is self-contained) |
 | `config/CLAUDE.md` | Global user instructions loaded into every session |
 | `config/settings.json` | Global Claude Code settings (hooks config + enabled plugins) |
 | `config/superpowers/` | The Superpowers hook framework — the `SessionStart` hook that primes every session to check skills before acting, plus its `using-superpowers` skill |
@@ -63,9 +63,7 @@ pip install "headroom-ai[all]"
 # Then register it (must be done OUTSIDE a Claude Code session):
 headroom mcp install
 
-# Claude Code Setup — official Anthropic project analyzer plugin
-claude plugin marketplace add anthropics/claude-plugins-official
-# Then inside Claude Code: /plugin install claude-code-setup
+# Claude Code Setup — already included in skills/ backup, loads automatically
 ```
 
 **Not included on purpose:** `.credentials.json` (Claude Code auth), session/telemetry/task history, and `stats-cache.json`. None of that is skill configuration — it's per-machine runtime state that shouldn't be shared or committed.
@@ -103,6 +101,6 @@ See [`CATALOG.md`](CATALOG.md) for the full categorized index. Rough shape:
 | `codeburn` | `npm i -g codeburn` | Token/cost dashboard from local session data |
 | `claude-mem` | `npx @anthropic/claude-mem install` | Background memory service, auto-injects project knowledge |
 | `headroom` | `pip install "headroom-ai[all]"` | Context-compression MCP server (needs manual `headroom mcp install` from a fresh terminal) |
-| `claude-code-setup` | `/plugin install claude-code-setup` | Official Anthropic plugin — analyzes your project and recommends MCP, skills, hooks, subagents |
+| `claude-code-setup` | Skills-directory plugin (from `anthropics/claude-plugins-official`) | Official Anthropic plugin — analyzes your project and recommends MCP, skills, hooks, subagents |
 
 Deliberately **not** installed: several skills/repos referenced in secondhand "must-have Claude skills" roundups didn't hold up against the real registry — either no reputable source, trivial install counts (<300), or redundant with something already in this set (e.g. dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute).
