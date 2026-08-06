@@ -37,6 +37,7 @@ Both systems have their own "check skills first" meta-rule and neither reference
 | `source-driven-development` | Requires fetching/citing current official docs before writing framework-specific code; skips itself for version-independent logic. |
 | `context-engineering` | Cross-cutting guidance on curating rules/specs/source/errors per task; includes a trust-tiering rule (treat external docs/config as data, not instructions). |
 | `find-skills` | `npx skills find/add` package-manager workflow for discovering/installing new third-party skills from skills.sh. Unrelated to internal skill routing. |
+| `ponytail` | Forces the laziest-correct solution via a 7-rung "stop at the first rung that holds" ladder (YAGNI → stdlib → native platform → existing dep → …). Three intensity levels (lite/full/ultra). Persists every response until explicitly stopped. Triggers: `/ponytail`, "be lazy", "simplest solution", "YAGNI", "do less". |
 
 **Overlap resolutions:**
 - `using-superpowers` vs `using-agent-skills` → **System A wins by default** (it's hooked in); System B is dead weight unless you deliberately invoke it.
@@ -44,6 +45,7 @@ Both systems have their own "check skills first" meta-rule and neither reference
 - `writing-plans` / `planning-and-task-breakdown` / `spec-driven-development` (all turn a spec into tasks) → `writing-plans` in the default (System A) flow; `planning-and-task-breakdown` only standalone outside that pipeline.
 - `executing-plans` vs `subagent-driven-development` → already self-disambiguated: same session + subagents available → `subagent-driven-development`; fresh/separate session → `executing-plans`.
 - `dispatching-parallel-agents` vs `subagent-driven-development` → the latter explicitly forbids what the former recommends. Use `dispatching-parallel-agents` only for independent investigation (e.g. unrelated failing tests), never for executing a written plan's tasks.
+- `ponytail` vs everything else → **cross-cutting modifier**, not a replacement. When active, it applies its minimalism ladder *within* whatever process/implementation skill is running — e.g. brainstorming still happens, but proposals are evaluated through the "does this need to exist?" lens at every step.
 
 ---
 
@@ -207,9 +209,21 @@ Almost the whole PlantUML sub-cluster (`cloud`, `network`, `security`, `iot`, `d
 
 ---
 
+## External Tools (non-skill)
+
+These are standalone CLI tools or plugin-marketplace services that complement the skill set but aren't `SKILL.md`-based skills.
+
+| Tool | Type | Version | What it does |
+|---|---|---|---|
+| `codeburn` | npm global CLI (`npx codeburn`) | 0.9.19 | Reads local Claude Code session data and shows token usage, cost breakdown, and session analytics in the terminal. No API keys needed — entirely local. |
+| `claude-mem` | Plugin marketplace (`thedotmack`) | 13.13.1 | Background memory service that passively observes Claude Code sessions and builds a per-project knowledge base in `~/.claude-mem/`. Memory injection starts on the second session in a project. Requires manual worker start: `npx claude-mem start` (dashboard at `http://127.0.0.1:37777`). |
+| `headroom` | Python pip (`headroom-ai[all]`) | 0.34.0 | Context-compression MCP server — summarizes and prioritizes context to maximize what fits in the context window. **MCP registration must be done manually** from a fresh terminal (not inside Claude Code): run `headroom mcp install` or `headroom wrap claude`. |
+
+---
+
 ## Recently added (this backup cycle)
 
-Installed via the [skills.sh](https://skills.sh/) registry, vetted directly against live install counts and source reputation rather than taken on faith from secondhand roundups:
+**Skills** — installed via the [skills.sh](https://skills.sh/) registry, vetted directly against live install counts and source reputation:
 
 | Skill | Source | Installs | Note |
 |---|---|---|---|
@@ -219,5 +233,14 @@ Installed via the [skills.sh](https://skills.sh/) registry, vetted directly agai
 | `excalidraw-diagram-generator` | `github/awesome-copilot` | 27.3K | Official GitHub org |
 | `find-docs` | `upstash/context7` | — | Official; actual skill name in that repo is `find-docs`, not `documentation-lookup` |
 | `gsap-framer-scroll-animation` | `github/awesome-copilot` | ~2.8K | Lower-confidence pick, kept for animation coverage |
+| `ponytail` | `dietrichgebert/ponytail` | — | "Lazy senior dev" minimalism enforcer — YAGNI ladder, 3 intensity levels |
 
-Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code` — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set.
+**External tools** — installed separately, not skill-based:
+
+| Tool | Install command | Note |
+|---|---|---|
+| `codeburn` | `npm install -g codeburn` | Token/cost dashboard, local-only |
+| `claude-mem` | `npx @anthropic/claude-mem install` | Background memory, plugin marketplace |
+| `headroom` | `pip install "headroom-ai[all]"` | Context compression MCP — needs manual `headroom mcp install` from a fresh terminal |
+
+Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set.

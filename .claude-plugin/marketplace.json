@@ -1,0 +1,23 @@
+{
+  "name": "ai-skills",
+  "owner": {
+    "name": "cyalcala",
+    "url": "https://github.com/cyalcala"
+  },
+  "description": "Cyrus Alcala's personal Claude Code skill backup, installable as a plugin — 88 skills plus the Superpowers priming hook",
+  "plugins": [
+    {
+      "name": "full-setup",
+      "source": "./",
+      "description": "All 88 installed skills: process/methodology, design, diagrams, quality, platform, specialty. See CATALOG.md in the repo for the full categorized breakdown and overlap-resolution notes."
+    },
+    {
+      "name": "superpowers-hooks",
+      "source": "./config/superpowers",
+      "description": "The Superpowers SessionStart hook that primes every session to check skills before acting, plus its using-superpowers dispatcher skill. Vendored from obra/superpowers. Mainly useful on a fresh machine that doesn't already have this wired into settings.json directly — installing it alongside an existing direct hook wiring double-injects the priming context.",
+      "strict": false,
+      "skills": ["./skills/"],
+      "hooks": "./hooks/hooks.json"
+    }
+  ]
+}
