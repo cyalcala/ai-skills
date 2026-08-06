@@ -1,106 +1,94 @@
 # ai-skills
 
-Personal backup of my full [Claude Code](https://claude.com/claude-code) skill setup — every skill installed globally (`~/.claude/skills`), the config that wires them together, external tools, and the tooling needed to reproduce the whole thing on a fresh machine.
+89 Claude Code skills + external tools, automated setup, any machine.
 
-This is a personal backup/reference repo, not a redistributable skill pack. Skills sourced from the [skills.sh](https://skills.sh/) registry keep their own licenses and upstream attribution — see [`manifest/skill-lock.json`](manifest/skill-lock.json) and the **Source** column in [`CATALOG.md`](CATALOG.md) for where each one actually comes from.
+```bash
+git clone https://github.com/cyalcala/ai-skills.git && cd ai-skills && bash setup.sh
+```
 
-This repo is also a **Claude Code plugin marketplace** — you can install it directly with `/plugin marketplace add cyalcala/ai-skills` inside Claude Code.
+On Windows (PowerShell):
+```powershell
+git clone https://github.com/cyalcala/ai-skills.git; cd ai-skills; .\setup.ps1
+```
 
-## What's in here
+Or double-click `setup.cmd`.
 
-| Path | What it is |
+That's it. The setup script detects your platform, installs everything, patches config paths for your machine, and prints a status report when done.
+
+## What setup.sh does
+
+1. **Copies 89 skills** to `~/.claude/skills/` (process, design, diagrams, quality, platform, specialty)
+2. **Installs config** — `CLAUDE.md`, `settings.json` (hook paths auto-patched for your username), Superpowers `SessionStart` hook
+3. **Syncs 8 registry skills** via `npx skills add` so they stay update-able through the CLI
+4. **Installs external tools** — codeburn (token analytics), claude-mem (background memory), headroom (context compression)
+5. **Verifies** everything landed and prints a ready/needs-attention/failed report
+
+Backs up any existing `CLAUDE.md`/`settings.json` before overwriting. Safe to run multiple times.
+
+### Flags
+
+| Flag | Effect |
 |---|---|
-| `skills/` | All 89 installed skills, full content (registry-installed ones are dereferenced from symlinks so this repo is self-contained) |
-| `config/CLAUDE.md` | Global user instructions loaded into every session |
-| `config/settings.json` | Global Claude Code settings (hooks config + enabled plugins) |
-| `config/superpowers/` | The Superpowers hook framework — the `SessionStart` hook that primes every session to check skills before acting, plus its `using-superpowers` skill |
-| `manifest/skill-lock.json` | Lock file from the `npx skills` CLI — tracks the 8 skills installed from the skills.sh registry (source repo, exact commit hash, install date) |
-| `.claude-plugin/` | Plugin marketplace manifest — makes this repo installable via `/plugin marketplace add` |
-| `CATALOG.md` | Every skill, categorized, with a one-line description and overlap-resolution notes for skills whose triggers could otherwise collide |
-| `scripts/restore.sh` / `scripts/restore.ps1` | One-shot restore onto a new machine (macOS/Linux/Git-Bash and native Windows) |
+| `--skills-only` | Skip external tools (codeburn, claude-mem, headroom) |
+| `--no-registry` | Skip `npx skills add` — skills work as static copies |
+| `--force` | Overwrite config without backup |
+| `--quiet` | Minimal output |
 
-## Restore on a new machine
+PowerShell equivalents: `-SkillsOnly`, `-NoRegistry`, `-Force`, `-Quiet`.
 
-### Option A: Plugin marketplace (quickest)
+## Alternative: plugin marketplace
 
 Inside Claude Code:
 ```
 /plugin marketplace add cyalcala/ai-skills
 ```
+Installs skills only (no external tools, no config patching).
 
-### Option B: Full restore script
+## What's in here
 
-```bash
-git clone https://github.com/cyalcala/ai-skills.git
-cd ai-skills
-bash scripts/restore.sh
-```
-
-On native Windows PowerShell:
-
-```powershell
-git clone https://github.com/cyalcala/ai-skills.git
-cd ai-skills
-.\scripts\restore.ps1
-```
-
-This copies everything into `~/.claude/`. The script backs up any existing `CLAUDE.md`/`settings.json` before overwriting rather than silently clobbering them. After restoring, optionally re-run the `npx skills add ...` commands the script prints so the 8 registry-sourced skills stay update-able through the CLI instead of being static copies.
-
-### Post-restore: external tools
-
-These aren't part of the skill restore — install them separately:
-
-```bash
-# Codeburn — token/cost dashboard (local, no API keys)
-npm install -g codeburn
-
-# Claude-mem — background memory service
-npx @anthropic/claude-mem install
-# Then start the worker: npx claude-mem start
-
-# Headroom — context-compression MCP server
-pip install "headroom-ai[all]"
-# Then register it (must be done OUTSIDE a Claude Code session):
-headroom mcp install
-
-# Claude Code Setup — already included in skills/ backup, loads automatically
-```
-
-**Not included on purpose:** `.credentials.json` (Claude Code auth), session/telemetry/task history, and `stats-cache.json`. None of that is skill configuration — it's per-machine runtime state that shouldn't be shared or committed.
+| Path | What it is |
+|---|---|
+| `setup.sh` / `setup.ps1` / `setup.cmd` | Universal auto-setup (the main entry point) |
+| `skills/` | All 89 skills, full content, dereferenced from symlinks |
+| `config/CLAUDE.md` | Global user instructions loaded into every session |
+| `config/settings.json` | Global Claude Code settings (hooks + enabled plugins) |
+| `config/superpowers/` | SessionStart hook that primes every session to check skills first |
+| `manifest/skill-lock.json` | Lock file tracking 8 registry-installed skills |
+| `.claude-plugin/` | Plugin marketplace manifest for `/plugin marketplace add` |
+| `CATALOG.md` | Full categorized index with overlap-resolution rules |
+| `scripts/restore.sh` / `restore.ps1` | Legacy restore scripts (use `setup.sh` instead) |
 
 ## How the skill set is organized
 
-See [`CATALOG.md`](CATALOG.md) for the full categorized index. Rough shape:
+See [`CATALOG.md`](CATALOG.md) for the full categorized index with overlap-resolution rules for every pair of skills whose triggers could collide.
 
-- **Process / methodology** — the Superpowers family (`brainstorming`, `systematic-debugging`, `writing-plans`, `executing-plans`, `test-driven-development`, etc.) that governs *how* work gets approached before any domain skill kicks in, plus `ponytail` as a cross-cutting minimalism enforcer
-- **Design / frontend / UI** — `frontend-design`, `brand-guidelines`, `shadcn`, `frontend-ui-engineering`, `impeccable`, `taste-skill`, `emil-design-eng`, `gsap-framer-scroll-animation`, plus performance/accessibility/SEO
-- **Diagrams / visual modeling** — 13+ skills covering PlantUML-style diagrams (architecture, cloud, network, uml, bpmn, archimate, iot, security, data-analytics...) plus the newer `excalidraw-diagram-generator` for hand-drawn/sketch style
-- **Quality / debugging / review** — code review, simplification, systematic debugging, triage, security hardening, docs/ADRs
-- **Platform / infra** — Cloudflare (Workers, Durable Objects, wrangler, Agents SDK...), Supabase, git workflow, CI/CD, `find-docs` for live library documentation lookups
-- **Specialty** — HeyGen video/avatar tools, `graphify`, `llm-council`, `darwin-skill`
-- **External tools** — `codeburn` (token analytics), `claude-mem` (background memory), `headroom` (context compression), `claude-code-setup` (official Anthropic project analyzer plugin)
+- **Process / methodology** — Superpowers family (brainstorming, systematic-debugging, writing-plans, executing-plans, TDD, etc.) + ponytail minimalism enforcer
+- **Design / frontend / UI** — frontend-design, brand-guidelines, shadcn, frontend-ui-engineering, impeccable, taste-skill, emil-design-eng, gsap-framer-scroll-animation, performance, accessibility, SEO
+- **Diagrams / visual modeling** — 13+ skills: PlantUML (UML, architecture, cloud, network, bpmn, archimate, iot, security, data-analytics), excalidraw, graphviz, mindmap, canvas, vega, infographic, infocard
+- **Quality / debugging / review** — code review, simplification, systematic debugging, triage, security hardening, docs/ADRs, task-observer
+- **Platform / infra** — Cloudflare (Workers, Durable Objects, wrangler, Agents SDK), Supabase, git workflow, CI/CD, find-docs
+- **Specialty** — HeyGen video/avatar, graphify, llm-council, darwin-skill, claude-code-setup
+- **External tools** — codeburn, claude-mem, headroom
 
-## Recently added (this backup cycle)
+## Skills list (89)
 
-**Skills** — vetted against the live [skills.sh](https://skills.sh/) registry, install counts and sources checked directly:
+<details>
+<summary>Click to expand full list</summary>
 
-| Skill | Source | Installs |
+accessibility, agents-sdk, analyze-github-action-logs, api-and-interface-design, archimate, architecture, astro-developer, astro-pr-writer, best-practices, bpmn, brainstorming, brand-guidelines, browser-testing-with-devtools, canvas, ci-cd-and-automation, claude-code-setup, cloud, cloudflare, cloudflare-email-service, code-review-and-quality, code-simplification, context-engineering, core-web-vitals, darwin-skill, data-analytics, debugging-and-error-recovery, deprecation-and-migration, dispatching-parallel-agents, documentation-and-adrs, durable-objects, emil-design-eng, excalidraw-diagram-generator, executing-plans, find-docs, find-skills, finishing-a-development-branch, frontend-design, frontend-ui-engineering, git-workflow-and-versioning, graphify, graphviz, gsap-framer-scroll-animation, heygen-avatar, heygen-translate, heygen-video, idea-refine, impeccable, incremental-implementation, infocard, infographic, iot, llm-council, mindmap, mviz, network, performance, performance-optimization, planning-and-task-breakdown, ponytail, receiving-code-review, requesting-code-review, sandbox-sdk, security, security-and-hardening, seo, shadcn, shipping-and-launch, source-driven-development, spec-driven-development, subagent-driven-development, supabase, supabase-postgres-best-practices, systematic-debugging, task-observer, taste-skill, test-driven-development, triage, uml, using-agent-skills, using-git-worktrees, using-superpowers, vega, verification-before-completion, web-perf, web-quality-audit, workers-best-practices, wrangler, writing-plans, writing-skills
+
+</details>
+
+## External tools
+
+| Tool | What it does | Installed by setup.sh |
 |---|---|---|
-| `frontend-design` | `anthropics/skills` (official) | 738.9K |
-| `brand-guidelines` | `anthropics/skills` (official) | 72.5K — applies **Anthropic's own** brand kit, not a generic bring-your-own-brand tool |
-| `shadcn` | `shadcn/ui` (official) | 266.2K |
-| `excalidraw-diagram-generator` | `github/awesome-copilot` (official GitHub org) | 27.3K |
-| `find-docs` | `upstash/context7` (official) | live docs/API lookup, complements `source-driven-development` |
-| `gsap-framer-scroll-animation` | `github/awesome-copilot` (official GitHub org) | lower-confidence pick (~2.8K), kept for scroll/animation coverage |
-| `ponytail` | `dietrichgebert/ponytail` | "lazy senior dev" minimalism enforcer — YAGNI ladder, 3 intensity levels |
+| `codeburn` | Token/cost dashboard from local session data | `npm i -g codeburn` |
+| `claude-mem` | Background memory — auto-injects project knowledge on second session | `npx @anthropic/claude-mem install` |
+| `headroom` | Context-compression MCP server | `pip install "headroom-ai[all]"` |
+| `claude-code-setup` | Official Anthropic plugin — analyzes project, recommends automations | Included in `skills/` |
 
-**External tools** — installed separately, not skill-based:
+## Not included (on purpose)
 
-| Tool | Install | What it does |
-|---|---|---|
-| `codeburn` | `npm i -g codeburn` | Token/cost dashboard from local session data |
-| `claude-mem` | `npx @anthropic/claude-mem install` | Background memory service, auto-injects project knowledge |
-| `headroom` | `pip install "headroom-ai[all]"` | Context-compression MCP server (needs manual `headroom mcp install` from a fresh terminal) |
-| `claude-code-setup` | Skills-directory plugin (from `anthropics/claude-plugins-official`) | Official Anthropic plugin — analyzes your project and recommends MCP, skills, hooks, subagents |
-
-Deliberately **not** installed: several skills/repos referenced in secondhand "must-have Claude skills" roundups didn't hold up against the real registry — either no reputable source, trivial install counts (<300), or redundant with something already in this set (e.g. dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute).
+- `.credentials.json`, session history, telemetry, `stats-cache.json` — per-machine runtime state
+- OmniRoute, theme-factory, image-to-code, dedicated playwright/react-nextjs skills — didn't hold up against the real registry
