@@ -62,6 +62,10 @@ npx @anthropic/claude-mem install
 pip install "headroom-ai[all]"
 # Then register it (must be done OUTSIDE a Claude Code session):
 headroom mcp install
+
+# Claude Code Setup — official Anthropic project analyzer plugin
+claude plugin marketplace add anthropics/claude-plugins-official
+# Then inside Claude Code: /plugin install claude-code-setup
 ```
 
 **Not included on purpose:** `.credentials.json` (Claude Code auth), session/telemetry/task history, and `stats-cache.json`. None of that is skill configuration — it's per-machine runtime state that shouldn't be shared or committed.
@@ -76,7 +80,7 @@ See [`CATALOG.md`](CATALOG.md) for the full categorized index. Rough shape:
 - **Quality / debugging / review** — code review, simplification, systematic debugging, triage, security hardening, docs/ADRs
 - **Platform / infra** — Cloudflare (Workers, Durable Objects, wrangler, Agents SDK...), Supabase, git workflow, CI/CD, `find-docs` for live library documentation lookups
 - **Specialty** — HeyGen video/avatar tools, `graphify`, `llm-council`, `darwin-skill`
-- **External tools** — `codeburn` (token analytics), `claude-mem` (background memory), `headroom` (context compression)
+- **External tools** — `codeburn` (token analytics), `claude-mem` (background memory), `headroom` (context compression), `claude-code-setup` (official Anthropic project analyzer plugin)
 
 ## Recently added (this backup cycle)
 
@@ -99,5 +103,6 @@ See [`CATALOG.md`](CATALOG.md) for the full categorized index. Rough shape:
 | `codeburn` | `npm i -g codeburn` | Token/cost dashboard from local session data |
 | `claude-mem` | `npx @anthropic/claude-mem install` | Background memory service, auto-injects project knowledge |
 | `headroom` | `pip install "headroom-ai[all]"` | Context-compression MCP server (needs manual `headroom mcp install` from a fresh terminal) |
+| `claude-code-setup` | `/plugin install claude-code-setup` | Official Anthropic plugin — analyzes your project and recommends MCP, skills, hooks, subagents |
 
 Deliberately **not** installed: several skills/repos referenced in secondhand "must-have Claude skills" roundups didn't hold up against the real registry — either no reputable source, trivial install counts (<300), or redundant with something already in this set (e.g. dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute).

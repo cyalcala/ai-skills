@@ -218,6 +218,7 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `codeburn` | npm global CLI (`npx codeburn`) | 0.9.19 | Reads local Claude Code session data and shows token usage, cost breakdown, and session analytics in the terminal. No API keys needed — entirely local. |
 | `claude-mem` | Plugin marketplace (`thedotmack`) | 13.13.1 | Background memory service that passively observes Claude Code sessions and builds a per-project knowledge base in `~/.claude-mem/`. Memory injection starts on the second session in a project. Requires manual worker start: `npx claude-mem start` (dashboard at `http://127.0.0.1:37777`). |
 | `headroom` | Python pip (`headroom-ai[all]`) | 0.34.0 | Context-compression MCP server — summarizes and prioritizes context to maximize what fits in the context window. **MCP registration must be done manually** from a fresh terminal (not inside Claude Code): run `headroom mcp install` or `headroom wrap claude`. |
+| `claude-code-setup` | Official Anthropic plugin (195K installs) | — | Analyzes your codebase (package.json, language files, directory structure) and recommends MCP servers, skills, hooks, subagents, and slash commands tailored to your tech stack. Read-only. Install via: `claude plugin marketplace add anthropics/claude-plugins-official` then `/plugin install claude-code-setup`. |
 
 ---
 
@@ -242,5 +243,6 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `codeburn` | `npm install -g codeburn` | Token/cost dashboard, local-only |
 | `claude-mem` | `npx @anthropic/claude-mem install` | Background memory, plugin marketplace |
 | `headroom` | `pip install "headroom-ai[all]"` | Context compression MCP — needs manual `headroom mcp install` from a fresh terminal |
+| `claude-code-setup` | `/plugin install claude-code-setup` (official Anthropic) | Codebase analyzer that recommends MCP servers, skills, hooks, subagents |
 
 Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set.
