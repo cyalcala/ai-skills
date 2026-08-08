@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # ============================================================================
 #  ai-skills — Universal Setup
-#  One command to install 89 Claude Code skills + external tools on any machine.
+#  One command installs 89 skills into EVERY AI coding tool on this machine:
+#  Claude Code, Codex CLI, Kimi Code, OpenCode — plus the universal
+#  ~/.agents/ directory so any future SKILL.md-compatible tool picks them up.
+#
 #  Works on: macOS, Linux, Windows (Git Bash / WSL / MSYS2)
 #
 #  Usage:
@@ -27,7 +30,7 @@ for arg in "$@"; do
     --force)       FORCE=true ;;
     --quiet)       QUIET=true ;;
     --help|-h)
-      sed -n '2,12p' "$0" | sed 's/^# \?//'
+      sed -n '2,17p' "$0" | sed 's/^# \?//'
       exit 0 ;;
   esac
 done
@@ -49,9 +52,13 @@ track_ok()   { REPORT_OK+=("$1"); }
 track_warn() { REPORT_WARN+=("$1"); }
 track_fail() { REPORT_FAIL+=("$1"); }
 
-# --- Locate repo -----------------------------------------------------------
+# --- Locate repo -------------------------------------------------------------
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="$HOME/.claude"
+AGENTS_DIR="$HOME/.agents"
+CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
+KIMI_DIR="${KIMI_CODE_HOME:-$HOME/.kimi-code}"
+OPENCODE_DIR="$HOME/.config/opencode"
 
 # --- Detect platform -------------------------------------------------------
 OS="unknown"
@@ -60,15 +67,38 @@ case "$(uname -s)" in
   Linux*)   OS="linux" ;;
   MINGW*|MSYS*|CYGWIN*) OS="windows" ;;
 esac
-
-# WSL detection
 if [ "$OS" = "linux" ] && grep -qi microsoft /proc/version 2>/dev/null; then
   OS="wsl"
 fi
 
 echo -e "${BOLD}ai-skills setup${NC}"
 echo -e "Platform: ${CYAN}$OS${NC} | Source: ${CYAN}$REPO_DIR${NC}"
-echo -e "Target:   ${CYAN}$CLAUDE_DIR${NC}"
+hr
+
+# --- Detect which AI tools are installed ------------------------------------
+# Check both the CLI binary on PATH AND for an existing config dir with real
+# content — a tool can be installed/used without its binary being on THIS
+# shell's PATH (e.g. invoked via npx, a different shell profile, etc.)
+echo -e "${BOLD}Detecting AI coding tools${NC}"
+
+HAS_CODEX=false; HAS_KIMI=false; HAS_OPENCODE=false
+command -v codex >/dev/null 2>&1 && HAS_CODEX=true
+{ [ -f "$CODEX_DIR/config.toml" ] || [ -f "$CODEX_DIR/auth.json" ]; } && HAS_CODEX=true
+
+command -v kimi >/dev/null 2>&1 && HAS_KIMI=true
+{ [ -f "$KIMI_DIR/tui.toml" ] || [ -f "$KIMI_DIR/mcp.json" ] || [ -f "$KIMI_DIR/config.toml" ]; } && HAS_KIMI=true
+
+command -v opencode >/dev/null 2>&1 && HAS_OPENCODE=true
+{ [ -f "$OPENCODE_DIR/opencode.json" ] || [ -f "$OPENCODE_DIR/opencode.jsonc" ]; } && HAS_OPENCODE=true
+
+ok "Claude Code — target: $CLAUDE_DIR/skills/"
+$HAS_CODEX     && ok "Codex CLI (detected)    — target: $CODEX_DIR/skills/" \
+               || info "Codex CLI (not detected) — pre-staging: $CODEX_DIR/skills/"
+$HAS_KIMI      && ok "Kimi Code (detected)     — target: $KIMI_DIR/skills/" \
+               || info "Kimi Code (not detected) — pre-staging: $KIMI_DIR/skills/"
+$HAS_OPENCODE  && ok "OpenCode (detected)      — target: $OPENCODE_DIR/skills/" \
+               || info "OpenCode (not detected) — pre-staging: $OPENCODE_DIR/skills/"
+info "Universal fallback (any SKILL.md tool) — target: $AGENTS_DIR/skills/"
 hr
 
 # --- Check prerequisites ---------------------------------------------------
@@ -87,29 +117,17 @@ $HAS_NPM  && ok "npm $(npm --version 2>/dev/null)"  || warn "npm not found"
 $HAS_PIP  && ok "pip found"  || warn "pip not found (needed for headroom)"
 hr
 
-# --- 1. Install skills ------------------------------------------------------
-echo -e "${BOLD}1/5  Installing 89 skills${NC}"
-mkdir -p "$CLAUDE_DIR/skills"
+# --- Shared helper: copy skill folders into a target dir --------------------
+install_skills_to() {
+  local target="$1" label="$2"
+  mkdir -p "$target"
+  # Remove symlinks first (registry-installed skills are symlinks) so cp
+  # doesn't fail trying to overwrite a symlink-to-dir with a real dir
+  find "$target" -maxdepth 1 -type l -exec rm {} \; 2>/dev/null || true
+  cp -rf "$REPO_DIR/skills/." "$target/"
+  ok "$label ($target)"
+}
 
-SKILL_COUNT=$(ls -d "$REPO_DIR/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
-
-# Remove symlinks first (registry-installed skills are symlinks to ~/.agents/)
-# so cp doesn't fail trying to overwrite a symlink-to-dir with a real dir
-find "$CLAUDE_DIR/skills" -maxdepth 1 -type l -exec rm {} \; 2>/dev/null || true
-
-cp -rf "$REPO_DIR/skills/." "$CLAUDE_DIR/skills/"
-ok "$SKILL_COUNT skills copied to $CLAUDE_DIR/skills/"
-track_ok "Skills: $SKILL_COUNT installed"
-hr
-
-# --- 2. Install config ------------------------------------------------------
-echo -e "${BOLD}2/5  Setting up config${NC}"
-
-mkdir -p "$CLAUDE_DIR/superpowers"
-cp -rf "$REPO_DIR/config/superpowers/." "$CLAUDE_DIR/superpowers/"
-ok "Superpowers hook framework"
-
-# CLAUDE.md — backup if different
 backup_if_different() {
   local target="$1" source="$2" label="$3"
   if [ -f "$target" ] && ! $FORCE; then
@@ -119,13 +137,49 @@ backup_if_different() {
       info "Existing $label backed up to $(basename "$bak")"
     fi
   fi
+  mkdir -p "$(dirname "$target")"
   cp "$source" "$target"
   ok "$label"
 }
 
-backup_if_different "$CLAUDE_DIR/CLAUDE.md" "$REPO_DIR/config/CLAUDE.md" "CLAUDE.md"
+# --- 1. Install skills everywhere -------------------------------------------
+echo -e "${BOLD}1/6  Installing 89 skills to every AI tool${NC}"
 
-# settings.json — patch the hook path for this machine's home directory
+SKILL_COUNT=$(ls -d "$REPO_DIR/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
+
+install_skills_to "$CLAUDE_DIR/skills"    "Claude Code"
+install_skills_to "$CODEX_DIR/skills"     "Codex CLI"
+install_skills_to "$KIMI_DIR/skills"      "Kimi Code"
+install_skills_to "$OPENCODE_DIR/skills"  "OpenCode"
+install_skills_to "$AGENTS_DIR/skills"    "Universal (~/.agents/skills)"
+
+track_ok "Skills: $SKILL_COUNT skills installed to 4 tools + universal fallback"
+hr
+
+# --- 2. Install global instructions everywhere ------------------------------
+echo -e "${BOLD}2/6  Installing global instructions${NC}"
+
+# Claude Code gets its own CLAUDE.md (may contain Claude-specific paths)
+backup_if_different "$CLAUDE_DIR/CLAUDE.md" "$REPO_DIR/config/CLAUDE.md" "CLAUDE.md (Claude Code)"
+
+# Everyone else gets the tool-agnostic AGENTS.md (same content, generic paths)
+backup_if_different "$CODEX_DIR/AGENTS.md"      "$REPO_DIR/config/AGENTS.md" "AGENTS.md (Codex CLI)"
+backup_if_different "$KIMI_DIR/AGENTS.md"       "$REPO_DIR/config/AGENTS.md" "AGENTS.md (Kimi Code)"
+backup_if_different "$OPENCODE_DIR/AGENTS.md"   "$REPO_DIR/config/AGENTS.md" "AGENTS.md (OpenCode)"
+backup_if_different "$AGENTS_DIR/AGENTS.md"     "$REPO_DIR/config/AGENTS.md" "AGENTS.md (universal)"
+
+track_ok "Instructions: CLAUDE.md + AGENTS.md installed to all tools"
+hr
+
+# --- 3. Claude-specific config (hooks, settings) -----------------------------
+echo -e "${BOLD}3/6  Setting up Claude Code hooks${NC}"
+info "Hooks/settings.json are a Claude Code-specific mechanism — no cross-tool"
+info "equivalent exists yet, so this step only applies to Claude Code."
+
+mkdir -p "$CLAUDE_DIR/superpowers"
+cp -rf "$REPO_DIR/config/superpowers/." "$CLAUDE_DIR/superpowers/"
+ok "Superpowers hook framework"
+
 SETTINGS_SOURCE="$REPO_DIR/config/settings.json"
 SETTINGS_TMP=$(mktemp)
 
@@ -170,11 +224,11 @@ else
 fi
 rm -f "$SETTINGS_TMP"
 
-track_ok "Config: CLAUDE.md + settings.json + superpowers hook"
+track_ok "Claude Code: hooks + settings.json configured"
 hr
 
-# --- 3. Registry skills (makes them update-able via npx skills) -------------
-echo -e "${BOLD}3/5  Syncing registry skills${NC}"
+# --- 4. Registry skills (makes them update-able, across ALL 4 tools) --------
+echo -e "${BOLD}4/6  Syncing registry skills to all tools${NC}"
 
 REGISTRY_SKILLS=(
   "anthropics/skills@frontend-design"
@@ -196,22 +250,22 @@ else
   REG_OK=0; REG_FAIL=0
   for skill in "${REGISTRY_SKILLS[@]}"; do
     short="${skill##*@}"
-    info "Syncing $short..."
-    if npx skills add "$skill" -g -y >/dev/null 2>&1; then
+    info "Syncing $short to claude-code, codex, kimi-code-cli, opencode..."
+    if npx skills add "$skill" --agent claude-code codex kimi-code-cli opencode -g -y >/dev/null 2>&1; then
       ((REG_OK++))
     else
       ((REG_FAIL++))
-      warn "$short failed (static copy still works)"
+      warn "$short failed (static copy from step 1 still works)"
     fi
   done
-  ok "$REG_OK/${#REGISTRY_SKILLS[@]} registry skills synced"
+  ok "$REG_OK/${#REGISTRY_SKILLS[@]} registry skills synced across all tools"
   [ $REG_FAIL -gt 0 ] && track_warn "Registry: $REG_FAIL skills failed to sync (static copies work)"
-  track_ok "Registry: $REG_OK skills synced for auto-updates"
+  track_ok "Registry: $REG_OK skills synced for auto-updates on all 4 tools"
 fi
 hr
 
-# --- 4. External tools ------------------------------------------------------
-echo -e "${BOLD}4/5  Installing external tools${NC}"
+# --- 5. External tools ------------------------------------------------------
+echo -e "${BOLD}5/6  Installing external tools${NC}"
 
 if $SKILLS_ONLY; then
   info "Skipped (--skills-only)"
@@ -280,15 +334,34 @@ else
 fi
 hr
 
-# --- 5. Verify --------------------------------------------------------------
-echo -e "${BOLD}5/5  Verifying installation${NC}"
+# --- 6. Verify --------------------------------------------------------------
+echo -e "${BOLD}6/6  Verifying installation${NC}"
 
-INSTALLED_COUNT=$(ls -d "$CLAUDE_DIR/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
-ok "$INSTALLED_COUNT skills in $CLAUDE_DIR/skills/"
+check_skills_dir() {
+  local dir="$1" label="$2"
+  local count extra
+  count=$(ls -d "$dir"/*/ 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$count" -gt 0 ]; then
+    extra=$((count - SKILL_COUNT))
+    if [ "$extra" -gt 0 ]; then
+      ok "$label: $count skills ($SKILL_COUNT from ai-skills + $extra pre-existing, preserved)"
+    else
+      ok "$label: $count skills"
+    fi
+  else
+    fail "$label: no skills found"
+  fi
+}
 
-[ -f "$CLAUDE_DIR/CLAUDE.md" ]      && ok "CLAUDE.md present"      || fail "CLAUDE.md missing"
-[ -f "$CLAUDE_DIR/settings.json" ]   && ok "settings.json present"  || fail "settings.json missing"
-[ -d "$CLAUDE_DIR/superpowers" ]     && ok "superpowers/ present"   || fail "superpowers/ missing"
+check_skills_dir "$CLAUDE_DIR/skills"   "Claude Code"
+check_skills_dir "$CODEX_DIR/skills"    "Codex CLI"
+check_skills_dir "$KIMI_DIR/skills"     "Kimi Code"
+check_skills_dir "$OPENCODE_DIR/skills" "OpenCode"
+check_skills_dir "$AGENTS_DIR/skills"   "Universal"
+
+[ -f "$CLAUDE_DIR/CLAUDE.md" ]     && ok "CLAUDE.md present"      || fail "CLAUDE.md missing"
+[ -f "$CLAUDE_DIR/settings.json" ] && ok "settings.json present"  || fail "settings.json missing"
+[ -d "$CLAUDE_DIR/superpowers" ]   && ok "superpowers/ present"   || fail "superpowers/ missing"
 
 hr
 
@@ -316,6 +389,9 @@ if [ ${#REPORT_FAIL[@]} -gt 0 ]; then
   echo ""
 fi
 
-echo -e "Open Claude Code in any project to start using your skills."
+echo -e "89 skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
+echo -e "Tools not yet installed on this machine are pre-staged — skills will be"
+echo -e "there the moment you install them. Re-run this script anytime to resync."
+echo ""
 echo -e "Full catalog: ${CYAN}https://github.com/cyalcala/ai-skills/blob/main/CATALOG.md${NC}"
 echo ""

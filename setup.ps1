@@ -1,7 +1,9 @@
 <#
 .SYNOPSIS
-  ai-skills — Universal Setup (Windows native)
-  One command to install 89 Claude Code skills + external tools.
+  ai-skills - Universal Setup (Windows native)
+  One command installs 89 skills into EVERY AI coding tool on this machine:
+  Claude Code, Codex CLI, Kimi Code, OpenCode - plus the universal
+  ~/.agents/ directory so any future SKILL.md-compatible tool picks them up.
 
 .DESCRIPTION
   Usage:  git clone https://github.com/cyalcala/ai-skills.git; cd ai-skills; .\setup.ps1
@@ -34,13 +36,36 @@ $ReportOk   = [System.Collections.Generic.List[string]]::new()
 $ReportWarn = [System.Collections.Generic.List[string]]::new()
 $ReportFail = [System.Collections.Generic.List[string]]::new()
 
-# --- Locate repo -----------------------------------------------------------
-$RepoDir  = $PSScriptRoot
-$ClaudeDir = Join-Path $HOME ".claude"
+# --- Locate repo -------------------------------------------------------------
+$RepoDir      = $PSScriptRoot
+$ClaudeDir    = Join-Path $HOME ".claude"
+$AgentsDir    = Join-Path $HOME ".agents"
+$CodexDir     = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
+$KimiDir      = if ($env:KIMI_CODE_HOME) { $env:KIMI_CODE_HOME } else { Join-Path $HOME ".kimi-code" }
+$OpenCodeDir  = Join-Path $HOME ".config\opencode"
 
 Write-Host "`nai-skills setup" -ForegroundColor White
-Write-Host "Platform: Windows | Source: $RepoDir"
-Write-Host "Target:   $ClaudeDir`n"
+Write-Host "Platform: Windows | Source: $RepoDir`n"
+
+# --- Detect which AI tools are installed ------------------------------------
+# Check both the CLI binary on PATH AND for an existing config dir with real
+# content - a tool can be installed/used without its binary being on THIS
+# shell's PATH (e.g. invoked via npx, a different shell profile, etc.)
+Write-Host "Detecting AI coding tools" -ForegroundColor White
+
+$HasCodex    = ($null -ne (Get-Command codex -ErrorAction SilentlyContinue)) -or
+               (Test-Path (Join-Path $CodexDir "config.toml")) -or (Test-Path (Join-Path $CodexDir "auth.json"))
+$HasKimi     = ($null -ne (Get-Command kimi -ErrorAction SilentlyContinue)) -or
+               (Test-Path (Join-Path $KimiDir "tui.toml")) -or (Test-Path (Join-Path $KimiDir "mcp.json")) -or (Test-Path (Join-Path $KimiDir "config.toml"))
+$HasOpenCode = ($null -ne (Get-Command opencode -ErrorAction SilentlyContinue)) -or
+               (Test-Path (Join-Path $OpenCodeDir "opencode.json")) -or (Test-Path (Join-Path $OpenCodeDir "opencode.jsonc"))
+
+Write-Ok "Claude Code - target: $ClaudeDir\skills\"
+if ($HasCodex)    { Write-Ok   "Codex CLI (detected)    - target: $CodexDir\skills\" }    else { Write-Info "Codex CLI (not detected) - pre-staging: $CodexDir\skills\" }
+if ($HasKimi)     { Write-Ok   "Kimi Code (detected)    - target: $KimiDir\skills\" }     else { Write-Info "Kimi Code (not detected) - pre-staging: $KimiDir\skills\" }
+if ($HasOpenCode) { Write-Ok   "OpenCode (detected)     - target: $OpenCodeDir\skills\" } else { Write-Info "OpenCode (not detected) - pre-staging: $OpenCodeDir\skills\" }
+Write-Info "Universal fallback (any SKILL.md tool) - target: $AgentsDir\skills\"
+Write-Host ""
 
 # --- Check prerequisites ---------------------------------------------------
 Write-Host "Checking prerequisites" -ForegroundColor White
@@ -56,25 +81,16 @@ if ($HasNpm)  { Write-Ok "npm $(npm --version 2>$null)" } else { Write-Warn "npm
 if ($HasPip)  { Write-Ok "pip found" } else { Write-Warn "pip not found (needed for headroom)" }
 Write-Host ""
 
-# --- 1. Install skills ------------------------------------------------------
-Write-Host "1/5  Installing 89 skills" -ForegroundColor White
-
-$SkillsDir = Join-Path $ClaudeDir "skills"
-New-Item -ItemType Directory -Force -Path $SkillsDir | Out-Null
-Copy-Item -Path (Join-Path $RepoDir "skills\*") -Destination $SkillsDir -Recurse -Force
-
-$SkillCount = (Get-ChildItem (Join-Path $RepoDir "skills") -Directory).Count
-Write-Ok "$SkillCount skills copied to $SkillsDir"
-$ReportOk.Add("Skills: $SkillCount installed")
-Write-Host ""
-
-# --- 2. Install config ------------------------------------------------------
-Write-Host "2/5  Setting up config" -ForegroundColor White
-
-$SuperpowersDir = Join-Path $ClaudeDir "superpowers"
-New-Item -ItemType Directory -Force -Path $SuperpowersDir | Out-Null
-Copy-Item -Path (Join-Path $RepoDir "config\superpowers\*") -Destination $SuperpowersDir -Recurse -Force
-Write-Ok "Superpowers hook framework"
+# --- Shared helpers -----------------------------------------------------------
+function Install-SkillsTo($target, $label) {
+  New-Item -ItemType Directory -Force -Path $target | Out-Null
+  # Remove existing symlinks first (registry-installed skills are symlinks)
+  Get-ChildItem $target -ErrorAction SilentlyContinue | Where-Object {
+    $_.Attributes -band [IO.FileAttributes]::ReparsePoint
+  } | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
+  Copy-Item -Path (Join-Path $RepoDir "skills\*") -Destination $target -Recurse -Force
+  Write-Ok "$label ($target)"
+}
 
 function Backup-IfDifferent($target, $source, $label) {
   if ((Test-Path $target) -and (-not $Force)) {
@@ -86,13 +102,49 @@ function Backup-IfDifferent($target, $source, $label) {
       Write-Info "Existing $label backed up to $(Split-Path $bak -Leaf)"
     }
   }
+  $targetDir = Split-Path $target -Parent
+  New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
   Copy-Item $source $target -Force
   Write-Ok $label
 }
 
-Backup-IfDifferent (Join-Path $ClaudeDir "CLAUDE.md") (Join-Path $RepoDir "config\CLAUDE.md") "CLAUDE.md"
+# --- 1. Install skills everywhere -------------------------------------------
+Write-Host "1/6  Installing 89 skills to every AI tool" -ForegroundColor White
 
-# Patch settings.json hook paths for this machine
+$SkillCount = (Get-ChildItem (Join-Path $RepoDir "skills") -Directory).Count
+
+Install-SkillsTo (Join-Path $ClaudeDir "skills")   "Claude Code"
+Install-SkillsTo (Join-Path $CodexDir "skills")    "Codex CLI"
+Install-SkillsTo (Join-Path $KimiDir "skills")     "Kimi Code"
+Install-SkillsTo (Join-Path $OpenCodeDir "skills") "OpenCode"
+Install-SkillsTo (Join-Path $AgentsDir "skills")   "Universal (~/.agents/skills)"
+
+$ReportOk.Add("Skills: $SkillCount skills installed to 4 tools + universal fallback")
+Write-Host ""
+
+# --- 2. Install global instructions everywhere ------------------------------
+Write-Host "2/6  Installing global instructions" -ForegroundColor White
+
+Backup-IfDifferent (Join-Path $ClaudeDir "CLAUDE.md") (Join-Path $RepoDir "config\CLAUDE.md") "CLAUDE.md (Claude Code)"
+
+Backup-IfDifferent (Join-Path $CodexDir "AGENTS.md")     (Join-Path $RepoDir "config\AGENTS.md") "AGENTS.md (Codex CLI)"
+Backup-IfDifferent (Join-Path $KimiDir "AGENTS.md")      (Join-Path $RepoDir "config\AGENTS.md") "AGENTS.md (Kimi Code)"
+Backup-IfDifferent (Join-Path $OpenCodeDir "AGENTS.md")  (Join-Path $RepoDir "config\AGENTS.md") "AGENTS.md (OpenCode)"
+Backup-IfDifferent (Join-Path $AgentsDir "AGENTS.md")    (Join-Path $RepoDir "config\AGENTS.md") "AGENTS.md (universal)"
+
+$ReportOk.Add("Instructions: CLAUDE.md + AGENTS.md installed to all tools")
+Write-Host ""
+
+# --- 3. Claude-specific config (hooks, settings) -----------------------------
+Write-Host "3/6  Setting up Claude Code hooks" -ForegroundColor White
+Write-Info "Hooks/settings.json are a Claude Code-specific mechanism - no cross-tool"
+Write-Info "equivalent exists yet, so this step only applies to Claude Code."
+
+$SuperpowersDir = Join-Path $ClaudeDir "superpowers"
+New-Item -ItemType Directory -Force -Path $SuperpowersDir | Out-Null
+Copy-Item -Path (Join-Path $RepoDir "config\superpowers\*") -Destination $SuperpowersDir -Recurse -Force
+Write-Ok "Superpowers hook framework"
+
 $SettingsSource = Join-Path $RepoDir "config\settings.json"
 $PatchedHookPath = $false
 
@@ -130,11 +182,11 @@ if (-not $PatchedHookPath) {
   $ReportWarn.Add("Hook paths in settings.json may need manual adjustment")
 }
 
-$ReportOk.Add("Config: CLAUDE.md + settings.json + superpowers hook")
+$ReportOk.Add("Claude Code: hooks + settings.json configured")
 Write-Host ""
 
-# --- 3. Registry skills -----------------------------------------------------
-Write-Host "3/5  Syncing registry skills" -ForegroundColor White
+# --- 4. Registry skills (makes them update-able, across ALL 4 tools) --------
+Write-Host "4/6  Syncing registry skills to all tools" -ForegroundColor White
 
 $RegistrySkills = @(
   "anthropics/skills@frontend-design",
@@ -156,20 +208,20 @@ if ($NoRegistry) {
   $regOk = 0; $regFail = 0
   foreach ($skill in $RegistrySkills) {
     $short = ($skill -split '@')[-1]
-    Write-Info "Syncing $short..."
+    Write-Info "Syncing $short to claude-code, codex, kimi-code-cli, opencode..."
     try {
-      $null = npx skills add $skill -g -y 2>&1
-      if ($LASTEXITCODE -eq 0) { $regOk++ } else { $regFail++; Write-Warn "$short failed (static copy still works)" }
-    } catch { $regFail++; Write-Warn "$short failed (static copy still works)" }
+      $null = npx skills add $skill --agent claude-code codex kimi-code-cli opencode -g -y 2>&1
+      if ($LASTEXITCODE -eq 0) { $regOk++ } else { $regFail++; Write-Warn "$short failed (static copy from step 1 still works)" }
+    } catch { $regFail++; Write-Warn "$short failed (static copy from step 1 still works)" }
   }
-  Write-Ok "$regOk/$($RegistrySkills.Count) registry skills synced"
+  Write-Ok "$regOk/$($RegistrySkills.Count) registry skills synced across all tools"
   if ($regFail -gt 0) { $ReportWarn.Add("Registry: $regFail skills failed to sync (static copies work)") }
-  $ReportOk.Add("Registry: $regOk skills synced for auto-updates")
+  $ReportOk.Add("Registry: $regOk skills synced for auto-updates on all 4 tools")
 }
 Write-Host ""
 
-# --- 4. External tools -------------------------------------------------------
-Write-Host "4/5  Installing external tools" -ForegroundColor White
+# --- 5. External tools -------------------------------------------------------
+Write-Host "5/6  Installing external tools" -ForegroundColor White
 
 if ($SkillsOnly) {
   Write-Info "Skipped (-SkillsOnly)"
@@ -243,11 +295,28 @@ if ($SkillsOnly) {
 }
 Write-Host ""
 
-# --- 5. Verify ---------------------------------------------------------------
-Write-Host "5/5  Verifying installation" -ForegroundColor White
+# --- 6. Verify ---------------------------------------------------------------
+Write-Host "6/6  Verifying installation" -ForegroundColor White
 
-$InstalledCount = (Get-ChildItem (Join-Path $ClaudeDir "skills") -Directory -ErrorAction SilentlyContinue).Count
-Write-Ok "$InstalledCount skills in $ClaudeDir\skills\"
+function Test-SkillsDir($dir, $label) {
+  $count = (Get-ChildItem $dir -Directory -ErrorAction SilentlyContinue).Count
+  if ($count -gt 0) {
+    $extra = $count - $SkillCount
+    if ($extra -gt 0) {
+      Write-Ok "$label`: $count skills ($SkillCount from ai-skills + $extra pre-existing, preserved)"
+    } else {
+      Write-Ok "$label`: $count skills"
+    }
+  } else {
+    Write-Fail "$label`: no skills found"
+  }
+}
+
+Test-SkillsDir (Join-Path $ClaudeDir "skills")   "Claude Code"
+Test-SkillsDir (Join-Path $CodexDir "skills")    "Codex CLI"
+Test-SkillsDir (Join-Path $KimiDir "skills")     "Kimi Code"
+Test-SkillsDir (Join-Path $OpenCodeDir "skills") "OpenCode"
+Test-SkillsDir (Join-Path $AgentsDir "skills")   "Universal"
 
 if (Test-Path (Join-Path $ClaudeDir "CLAUDE.md"))    { Write-Ok "CLAUDE.md present" }    else { Write-Fail "CLAUDE.md missing" }
 if (Test-Path (Join-Path $ClaudeDir "settings.json")) { Write-Ok "settings.json present" } else { Write-Fail "settings.json missing" }
@@ -278,6 +347,9 @@ if ($ReportFail.Count -gt 0) {
   Write-Host ""
 }
 
-Write-Host "Open Claude Code in any project to start using your skills."
+Write-Host "89 skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
+Write-Host "Tools not yet installed on this machine are pre-staged - skills will be"
+Write-Host "there the moment you install them. Re-run this script anytime to resync."
+Write-Host ""
 Write-Host "Full catalog: https://github.com/cyalcala/ai-skills/blob/main/CATALOG.md" -ForegroundColor Cyan
 Write-Host ""

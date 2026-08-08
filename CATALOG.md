@@ -4,6 +4,8 @@ Every skill in this backup, grouped by category, with what each one *actually* d
 
 This file exists because a personal skill set this size (89 skills) inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster.
 
+**Every skill below works unmodified in Claude Code, Codex CLI, Kimi Code, and OpenCode** — `SKILL.md` is an open format ([agentskills.io](https://agentskills.io/specification)) that all four tools load the same way: skill metadata (name + description) is read at startup, and the tool decides on its own when to pull in the full skill body. `setup.sh`/`setup.ps1` installs every skill below into all four tools' skill directories in one pass. The overlap-resolution rules in this file describe trigger behavior generically — they apply regardless of which of the four tools is running the skill. The exception is the Superpowers `SessionStart` hook noted in the Process/Methodology section below, which is Claude Code-specific tooling with no cross-tool equivalent yet.
+
 ---
 
 ## Process / Methodology
@@ -211,7 +213,7 @@ Almost the whole PlantUML sub-cluster (`cloud`, `network`, `security`, `iot`, `d
 
 ## External Tools (non-skill)
 
-These are standalone CLI tools or plugin-marketplace services that complement the skill set but aren't `SKILL.md`-based skills.
+These are standalone CLI tools or plugin-marketplace services that complement the skill set but aren't `SKILL.md`-based skills. All four are Claude Code-specific — none have a Codex CLI / Kimi Code / OpenCode equivalent yet.
 
 | Tool | Type | Version | What it does |
 |---|---|---|---|
