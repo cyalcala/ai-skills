@@ -104,7 +104,15 @@ accessibility, agents-sdk, analyze-github-action-logs, api-and-interface-design,
 
 External tools (codeburn, claude-mem, headroom) are Claude Code-specific — they don't have Codex/Kimi/OpenCode equivalents.
 
+### Reference only — not installed by setup.sh
+
+| Tool | What it does | Source |
+|---|---|---|
+| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | Self-hosted AI gateway — one OpenAI-compatible endpoint that routes across 290+ LLM providers (90+ free tiers), with combo/fallback routing, response caching, token compression, and an optional MCP server. Point any CLI's base URL at it once configured. | `npm install -g omniroute` |
+
+OmniRoute is **not a `SKILL.md` skill** — it's a standalone gateway server that listens on a local port and can optionally do transparent MITM/TPROXY traffic interception for tools that ignore proxy env vars. It needs its own setup (`omniroute setup`, provider credentials) to be useful, so it's documented here as a pointer rather than auto-installed. Install and configure it yourself if you want it: `npm install -g omniroute`, then `omniroute` to start the dashboard at `http://localhost:20128`.
+
 ## Not included (on purpose)
 
 - `.credentials.json`, session history, telemetry, `stats-cache.json` — per-machine runtime state
-- OmniRoute, theme-factory, image-to-code, dedicated playwright/react-nextjs skills — didn't hold up against the real registry
+- theme-factory, image-to-code, dedicated playwright/react-nextjs skills — didn't hold up against the real skills.sh registry

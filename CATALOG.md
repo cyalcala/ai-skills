@@ -222,6 +222,14 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `headroom` | Python pip (`headroom-ai[all]`) | 0.34.0 | Context-compression MCP server — summarizes and prioritizes context to maximize what fits in the context window. **MCP registration must be done manually** from a fresh terminal (not inside Claude Code): run `headroom mcp install` or `headroom wrap claude`. |
 | `claude-code-setup` | Official Anthropic plugin (195K installs), installed as skills-directory plugin | 1.0.0 | Analyzes your codebase (package.json, language files, directory structure) and recommends MCP servers, skills, hooks, subagents, and slash commands tailored to your tech stack. Read-only. Contains one skill: `claude-automation-recommender` with 5 reference files covering hooks, MCP servers, plugins, skills, and subagent templates. Invoke via `/claude-code-setup:claude-automation-recommender` or triggered automatically by prompts like "recommend automations" or "help me set up Claude Code". |
 
+### Reference only — not installed by setup.sh
+
+| Tool | Type | What it does |
+|---|---|---|
+| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | npm global CLI (`omniroute`), MIT license, 510+ contributors | Self-hosted AI gateway — a local server (default port 20128) that exposes one OpenAI-compatible endpoint and routes across 290+ LLM providers (90+ free tiers) with combo/fallback routing, token compression, and its own MCP server. Point any CLI's base URL at it once you've run `omniroute setup` and connected providers. |
+
+Unlike the four tools above, OmniRoute is not Claude Code-specific and is not a `SKILL.md` skill at all — it's a full standalone gateway application with its own CLI, dashboard, database, and optional transparent MITM/TPROXY traffic interception for tools that ignore proxy env vars. Given that scope (network interception, OAuth against many providers, credential storage), `setup.sh`/`setup.ps1` deliberately does not install or configure it automatically. It's listed here as a pointer only — install it yourself with `npm install -g omniroute` if you want it.
+
 ---
 
 ## Recently added (this backup cycle)
