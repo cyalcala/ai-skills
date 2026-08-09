@@ -73,6 +73,7 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 | `manifest/skill-lock.json` | Lock file tracking 8 registry-installed skills |
 | `.claude-plugin/` | Plugin marketplace manifest for `/plugin marketplace add` (Claude Code only) |
 | `CATALOG.md` | Full categorized index with overlap-resolution rules |
+| `OMNIROUTE.md` | OmniRoute operational notes — install troubleshooting, security hardening, model reliability findings, cost control |
 | `scripts/restore.sh` / `restore.ps1` | Legacy Claude-only restore scripts (use `setup.sh` instead) |
 | `scripts/upgrade-node-and-install-omniroute.ps1` | Windows personal-maintenance script (not onboarding): report-only Node status, opt-in Node upgrade, and the same resilient OmniRoute install |
 
@@ -109,6 +110,8 @@ accessibility, agents-sdk, analyze-github-action-logs, api-and-interface-design,
 External tools (codeburn, claude-mem, headroom) are Claude Code-specific — they don't have Codex/Kimi/OpenCode equivalents.
 
 ## Optional: OmniRoute AI gateway (`--with-omniroute`)
+
+> Real-world install notes, troubleshooting, and model-reliability findings from actually running this: [OMNIROUTE.md](OMNIROUTE.md).
 
 [OmniRoute](https://github.com/diegosouzapw/OmniRoute) is a self-hosted AI gateway — one OpenAI-compatible endpoint that routes across many LLM providers (including free tiers) with combo/fallback routing, response caching, token compression, and an optional MCP server. It is **not a `SKILL.md` skill**; it's a standalone server (~1GB installed) that listens on a local port. Because it's heavy and needs provider credentials to be useful, it's **off by default** — opt in:
 
