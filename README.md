@@ -38,6 +38,8 @@ That's it. One command detects your platform, detects which AI tools you have, i
 
 Never deletes what's already there — if a tool's directory already has other skills (e.g. your own custom ones), setup.sh copies alongside them and reports how many pre-existing skills were preserved. Backs up any existing `CLAUDE.md`/`AGENTS.md`/`settings.json` before overwriting (skipped if content is identical). Safe to run multiple times — re-run anytime to resync after pulling updates.
 
+**Optional** — pass `--with-omniroute` to also install the [OmniRoute AI gateway](#optional-omniroute-ai-gateway---with-omniroute) and wire it into OpenCode. Off by default (heavy, needs provider keys).
+
 ### Flags
 
 | Flag | Effect |
@@ -45,9 +47,10 @@ Never deletes what's already there — if a tool's directory already has other s
 | `--skills-only` | Skip external tools (codeburn, claude-mem, headroom) |
 | `--no-registry` | Skip `npx skills add` — skills work as static copies |
 | `--force` | Overwrite config without backup |
+| `--with-omniroute` | **Opt-in:** also install the OmniRoute AI gateway (~1GB) + wire it into OpenCode as an additive, localhost-only provider ([details](#optional-omniroute-ai-gateway---with-omniroute)) |
 | `--quiet` | Minimal output |
 
-PowerShell equivalents: `-SkillsOnly`, `-NoRegistry`, `-Force`, `-Quiet`.
+PowerShell equivalents: `-SkillsOnly`, `-NoRegistry`, `-Force`, `-WithOmniroute`, `-Quiet`.
 
 ## Alternative: Claude Code plugin marketplace
 
@@ -71,6 +74,7 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 | `.claude-plugin/` | Plugin marketplace manifest for `/plugin marketplace add` (Claude Code only) |
 | `CATALOG.md` | Full categorized index with overlap-resolution rules |
 | `scripts/restore.sh` / `restore.ps1` | Legacy Claude-only restore scripts (use `setup.sh` instead) |
+| `scripts/upgrade-node-and-install-omniroute.ps1` | Windows personal-maintenance script (not onboarding): report-only Node status, opt-in Node upgrade, and the same resilient OmniRoute install |
 
 ## How the skill set is organized
 
@@ -104,13 +108,52 @@ accessibility, agents-sdk, analyze-github-action-logs, api-and-interface-design,
 
 External tools (codeburn, claude-mem, headroom) are Claude Code-specific — they don't have Codex/Kimi/OpenCode equivalents.
 
-### Reference only — not installed by setup.sh
+## Optional: OmniRoute AI gateway (`--with-omniroute`)
 
-| Tool | What it does | Source |
-|---|---|---|
-| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | Self-hosted AI gateway — one OpenAI-compatible endpoint that routes across 290+ LLM providers (90+ free tiers), with combo/fallback routing, response caching, token compression, and an optional MCP server. Point any CLI's base URL at it once configured. | `npm install -g omniroute` |
+[OmniRoute](https://github.com/diegosouzapw/OmniRoute) is a self-hosted AI gateway — one OpenAI-compatible endpoint that routes across many LLM providers (including free tiers) with combo/fallback routing, response caching, token compression, and an optional MCP server. It is **not a `SKILL.md` skill**; it's a standalone server (~1GB installed) that listens on a local port. Because it's heavy and needs provider credentials to be useful, it's **off by default** — opt in:
 
-OmniRoute is **not a `SKILL.md` skill** — it's a standalone gateway server that listens on a local port and can optionally do transparent MITM/TPROXY traffic interception for tools that ignore proxy env vars. It needs its own setup (`omniroute setup`, provider credentials) to be useful, so it's documented here as a pointer rather than auto-installed. Install and configure it yourself if you want it: `npm install -g omniroute`, then `omniroute` to start the dashboard at `http://localhost:20128`.
+```bash
+bash setup.sh --with-omniroute      # macOS / Linux / Git Bash
+```
+```powershell
+.\setup.ps1 -WithOmniroute          # Windows
+```
+
+The opt-in step is deliberately conservative:
+
+1. **Checks free disk first** — aborts with a clear message if under ~6GB (a full disk is the #1 cause of failed installs).
+2. **Installs resiliently** — serializes npm to a single connection (`--maxsockets=1`), which sidesteps the `ECONNRESET` resets that break parallel fetches, and verifies the linked binary rather than trusting npm's exit code. Re-run to resume from cache if the network drops.
+3. **Binds to localhost only** — writes `OMNIROUTE_SERVER_HOST=127.0.0.1` to `~/.omniroute/.env`. OmniRoute's default is `0.0.0.0` (an unauthenticated gateway exposed to your whole LAN); loopback-only is the safe default for a same-machine setup.
+4. **Wires OpenCode additively** — adds an `omniroute` provider to `~/.config/opencode/opencode.jsonc` (backing up any existing file first). It writes the block directly because OmniRoute's own `setup-opencode` command is broken in 3.8.x (an `@/shared` import error).
+
+**After install — the parts that are yours to do:**
+
+- **Start it:** `omniroute serve --daemon` (dashboard at `http://localhost:20128`).
+- **Add provider keys** to route to paid providers: `omniroute setup --add-provider --provider openai --api-key <KEY>` (or via the dashboard). The setup script never enters keys for you. Until you add any, the free `ddgw/*` models work with no key.
+- **Auth is off by default** (fine for a loopback-only server). Set an admin password via the dashboard if you want it locked down.
+- **Node:** OmniRoute wants Node ≥22.22.2 or ≥24; it runs on older with a security warning. `scripts/upgrade-node-and-install-omniroute.ps1` (Windows, personal-maintenance — not part of onboarding) can upgrade Node and run the same resilient install.
+
+**Manual OpenCode wiring** (if you skip the flag or want to do it by hand) — add to `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "omniroute": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "OmniRoute (local)",
+      "options": { "baseURL": "http://localhost:20128/v1", "apiKey": "omniroute-local" },
+      "models": {
+        "auto/best-coding": { "name": "OmniRoute · Best Coding" },
+        "auto/best-reasoning": { "name": "OmniRoute · Best Reasoning" },
+        "ddgw/gpt-4o-mini": { "name": "OmniRoute · GPT-4o-mini (free)" }
+      }
+    }
+  }
+}
+```
+
+The `apiKey` is a placeholder — a localhost-only OmniRoute ignores it. The `auto/*` models pick the best available provider automatically; `ddgw/*` are free via DuckDuckGo and need no key.
 
 ## Not included (on purpose)
 

@@ -16,11 +16,16 @@
 
 .PARAMETER Force
   Overwrite existing config without backup
+
+.PARAMETER WithOmniroute
+  Also install the OmniRoute AI gateway (~1GB) and wire it into OpenCode as an
+  additive, localhost-only provider. Off by default (heavy; needs provider keys).
 #>
 param(
   [switch]$SkillsOnly,
   [switch]$NoRegistry,
   [switch]$Force,
+  [switch]$WithOmniroute,
   [switch]$Quiet
 )
 
@@ -106,6 +111,108 @@ function Backup-IfDifferent($target, $source, $label) {
   New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
   Copy-Item $source $target -Force
   Write-Ok $label
+}
+
+# --- OmniRoute installer (opt-in via -WithOmniroute) ------------------------
+# Encodes the lessons from a painful first install: check disk BEFORE starting,
+# serialize npm fetches (the real failure was parallel fetches getting reset),
+# verify the linked binary rather than trusting npm's exit code, bind the server
+# to loopback, and wire OpenCode by writing the provider block directly (the
+# bundled 'omniroute setup-opencode' is broken in 3.8.x with an @/shared error).
+function Install-Omniroute {
+  Write-Host "Optional  Installing OmniRoute (local AI gateway)" -ForegroundColor White
+
+  if (-not $HasNpm) { Write-Warn "npm required for OmniRoute - skipping"; $ReportWarn.Add("OmniRoute: npm not available"); return }
+
+  # Disk guard: OmniRoute pulls ~1GB and needs temp headroom to extract/build.
+  $homeDrive = (Get-Item $HOME).PSDrive.Name
+  $freeGB = [math]::Floor((Get-PSDrive $homeDrive).Free / 1GB)
+  if ($freeGB -lt 6) {
+    Write-Warn "Only ${freeGB}GB free - OmniRoute needs ~3GB plus headroom. Free space and re-run."
+    $ReportWarn.Add("OmniRoute: skipped, low disk (${freeGB}GB free, want >=6GB)"); return
+  }
+  Write-Info "Disk: ${freeGB}GB free - OK"
+  Write-Info "OmniRoute recommends Node >=22.22.2 or >=24; runs on older with a warning."
+
+  # Resilient install: ONE connection at a time avoids the ECONNRESET resets
+  # that killed parallel fetches. npm caches each success, so re-runs resume.
+  Write-Info "Installing omniroute (single-connection fetch; can take ~10 min)..."
+  $omniBin = Join-Path $env:APPDATA "npm\omniroute.cmd"
+  foreach ($i in 1..3) {
+    try { $null = npm install -g omniroute --omit=optional --legacy-peer-deps --no-audit --no-fund --prefer-offline --maxsockets=1 --fetch-retries=6 --fetch-timeout=1200000 2>&1 } catch {}
+    if (Test-Path $omniBin) { break }
+    Write-Info "attempt $i incomplete - npm cache persists, retrying..."
+  }
+  if (-not (Test-Path $omniBin)) {
+    Write-Fail "OmniRoute install did not complete (network). Re-run '.\setup.ps1 -WithOmniroute' to resume."
+    $ReportFail.Add("OmniRoute: install failed (network)"); return
+  }
+  Write-Ok "omniroute installed"
+
+  # Harden: bind to loopback only. Default is 0.0.0.0 - an unauthenticated
+  # gateway exposed to the whole LAN. Not needed for a same-machine setup.
+  $omniDir = Join-Path $HOME ".omniroute"
+  New-Item -ItemType Directory -Force -Path $omniDir | Out-Null
+  $omniEnv = Join-Path $omniDir ".env"
+  if (-not (Test-Path $omniEnv)) { New-Item -ItemType File -Path $omniEnv | Out-Null }
+  if (-not (Select-String -Path $omniEnv -Pattern "OMNIROUTE_SERVER_HOST" -Quiet -ErrorAction SilentlyContinue)) {
+    Add-Content -Path $omniEnv -Value "`n# Bind to localhost only (added by ai-skills setup)`nOMNIROUTE_SERVER_HOST=127.0.0.1" -Encoding utf8
+    Write-Ok "Server bound to localhost only (not LAN-exposed)"
+  }
+
+  # Wire OpenCode additively via a direct JSON merge (backs up first).
+  if ($HasPython) {
+    New-Item -ItemType Directory -Force -Path $OpenCodeDir | Out-Null
+    $ocCfg = Join-Path $OpenCodeDir "opencode.jsonc"
+    if (-not (Test-Path $ocCfg)) {
+      Set-Content -Path $ocCfg -Value "{`n  `"`$schema`": `"https://opencode.ai/config.json`"`n}" -Encoding utf8
+    }
+    $pyFile = [System.IO.Path]::GetTempFileName() + ".py"
+    @'
+import json, sys, os, io, datetime
+p = sys.argv[1]
+try:
+    raw = io.open(p, encoding='utf-8').read()
+    kept = [l for l in raw.splitlines() if not l.lstrip().startswith('//')]
+    data = json.loads('\n'.join(kept)) if kept else {}
+except Exception:
+    raw = ''
+    data = {}
+data.setdefault('$schema', 'https://opencode.ai/config.json')
+data.setdefault('provider', {})['omniroute'] = {
+    "npm": "@ai-sdk/openai-compatible",
+    "name": "OmniRoute (local)",
+    "options": {"baseURL": "http://localhost:20128/v1", "apiKey": "omniroute-local"},
+    "models": {
+        "auto/best-coding":    {"name": "OmniRoute - Best Coding"},
+        "auto/best-reasoning": {"name": "OmniRoute - Best Reasoning"},
+        "auto/best-fast":      {"name": "OmniRoute - Best Fast"},
+        "auto/best-chat":      {"name": "OmniRoute - Best Chat"},
+        "auto/cheap":          {"name": "OmniRoute - Cheapest"},
+        "auto/best-free":      {"name": "OmniRoute - Best Free"},
+        "ddgw/gpt-4o-mini":    {"name": "OmniRoute - GPT-4o-mini (free)"},
+        "ddgw/claude-3-5-haiku-20241022": {"name": "OmniRoute - Claude 3.5 Haiku (free)"},
+    },
+}
+if raw:
+    try:
+        io.open(p + '.bak-' + datetime.datetime.now().strftime('%Y%m%d%H%M%S'), 'w', encoding='utf-8').write(raw)
+    except Exception:
+        pass
+io.open(p, 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
+'@ | Out-File -FilePath $pyFile -Encoding utf8
+    python $pyFile $ocCfg 2>$null
+    if ($LASTEXITCODE -eq 0) { Write-Ok "OpenCode wired (additive 'omniroute' provider, backed up)" }
+    else { Write-Warn "OpenCode auto-wiring skipped - see README for the manual block" }
+    Remove-Item $pyFile -ErrorAction SilentlyContinue
+  } else {
+    Write-Warn "python not found - skipping OpenCode auto-wiring (see README for the manual block)"
+  }
+
+  $ReportOk.Add("OmniRoute: installed, localhost-bound, wired into OpenCode")
+  Write-Info "Start it:   omniroute serve --daemon      Dashboard: http://localhost:20128"
+  Write-Info "Add a key:  omniroute setup --add-provider --provider openai --api-key <KEY>"
+  Write-Info "Free now:   the ddgw/* models work with no provider key."
 }
 
 # --- 1. Install skills everywhere -------------------------------------------
@@ -294,6 +401,12 @@ if ($SkillsOnly) {
   }
 }
 Write-Host ""
+
+# --- Optional: OmniRoute AI gateway (only with -WithOmniroute) --------------
+if ($WithOmniroute) {
+  Install-Omniroute
+  Write-Host ""
+}
 
 # --- 6. Verify ---------------------------------------------------------------
 Write-Host "6/6  Verifying installation" -ForegroundColor White

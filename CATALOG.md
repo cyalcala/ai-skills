@@ -222,13 +222,13 @@ These are standalone CLI tools or plugin-marketplace services that complement th
 | `headroom` | Python pip (`headroom-ai[all]`) | 0.34.0 | Context-compression MCP server — summarizes and prioritizes context to maximize what fits in the context window. **MCP registration must be done manually** from a fresh terminal (not inside Claude Code): run `headroom mcp install` or `headroom wrap claude`. |
 | `claude-code-setup` | Official Anthropic plugin (195K installs), installed as skills-directory plugin | 1.0.0 | Analyzes your codebase (package.json, language files, directory structure) and recommends MCP servers, skills, hooks, subagents, and slash commands tailored to your tech stack. Read-only. Contains one skill: `claude-automation-recommender` with 5 reference files covering hooks, MCP servers, plugins, skills, and subagent templates. Invoke via `/claude-code-setup:claude-automation-recommender` or triggered automatically by prompts like "recommend automations" or "help me set up Claude Code". |
 
-### Reference only — not installed by setup.sh
+### Optional — installed with `--with-omniroute`
 
 | Tool | Type | What it does |
 |---|---|---|
-| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | npm global CLI (`omniroute`), MIT license, 510+ contributors | Self-hosted AI gateway — a local server (default port 20128) that exposes one OpenAI-compatible endpoint and routes across 290+ LLM providers (90+ free tiers) with combo/fallback routing, token compression, and its own MCP server. Point any CLI's base URL at it once you've run `omniroute setup` and connected providers. |
+| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | npm global CLI (`omniroute`), MIT license | Self-hosted AI gateway — a local server (default port 20128) that exposes one OpenAI-compatible endpoint and routes across many LLM providers (including free tiers) with combo/fallback routing, token compression, and its own MCP server. |
 
-Unlike the four tools above, OmniRoute is not Claude Code-specific and is not a `SKILL.md` skill at all — it's a full standalone gateway application with its own CLI, dashboard, database, and optional transparent MITM/TPROXY traffic interception for tools that ignore proxy env vars. Given that scope (network interception, OAuth against many providers, credential storage), `setup.sh`/`setup.ps1` deliberately does not install or configure it automatically. It's listed here as a pointer only — install it yourself with `npm install -g omniroute` if you want it.
+OmniRoute is not Claude Code-specific and is not a `SKILL.md` skill — it's a full standalone gateway application (~1GB installed) with its own CLI, dashboard, database, and optional transparent MITM/TPROXY traffic interception. Given that scope and its need for provider credentials, it's **off by default**. Opt in with `setup.sh --with-omniroute` (or `setup.ps1 -WithOmniroute`): the step checks disk space, installs resiliently (single-connection fetch to beat network resets), binds the server to **localhost only** (its default `0.0.0.0` would expose an unauthenticated gateway to the LAN), and wires it into OpenCode as an additive provider — writing the block directly since OmniRoute's own `setup-opencode` is broken in 3.8.x. Adding provider API keys and optional auth stay yours to do. See the [README](README.md#optional-omniroute-ai-gateway---with-omniroute) for the full flow. Manual install: `npm install -g omniroute`.
 
 ---
 
@@ -255,4 +255,4 @@ Unlike the four tools above, OmniRoute is not Claude Code-specific and is not a 
 | `headroom` | `pip install "headroom-ai[all]"` | Context compression MCP — needs manual `headroom mcp install` from a fresh terminal |
 | `claude-code-setup` | Skills-directory plugin (from `anthropics/claude-plugins-official`) | Codebase analyzer that recommends MCP servers, skills, hooks, subagents |
 
-Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code`, OmniRoute — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set.
+Deliberately **not** installed: dedicated `playwright`/react-nextjs skills, `theme-factory`, `image-to-code` — none had a reputable source or install count on the real registry, and/or duplicated skills already in this set. (OmniRoute is available opt-in via `--with-omniroute` — see above.)

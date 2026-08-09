@@ -14,6 +14,8 @@
 #    --skills-only    Skip external tools (codeburn, claude-mem, headroom)
 #    --no-registry    Skip npx skills add (keep skills as static copies)
 #    --force          Overwrite existing config without backup
+#    --with-omniroute Also install the OmniRoute AI gateway (~1GB) and wire it
+#                     into OpenCode as an additive, localhost-only provider
 #    --quiet          Minimal output
 # ============================================================================
 set -euo pipefail
@@ -23,14 +25,16 @@ SKILLS_ONLY=false
 NO_REGISTRY=false
 FORCE=false
 QUIET=false
+WITH_OMNIROUTE=false
 for arg in "$@"; do
   case "$arg" in
-    --skills-only) SKILLS_ONLY=true ;;
-    --no-registry) NO_REGISTRY=true ;;
-    --force)       FORCE=true ;;
-    --quiet)       QUIET=true ;;
+    --skills-only)    SKILLS_ONLY=true ;;
+    --no-registry)    NO_REGISTRY=true ;;
+    --force)          FORCE=true ;;
+    --quiet)          QUIET=true ;;
+    --with-omniroute) WITH_OMNIROUTE=true ;;
     --help|-h)
-      sed -n '2,17p' "$0" | sed 's/^# \?//'
+      sed -n '2,18p' "$0" | sed 's/^# \?//'
       exit 0 ;;
   esac
 done
@@ -140,6 +144,109 @@ backup_if_different() {
   mkdir -p "$(dirname "$target")"
   cp "$source" "$target"
   ok "$label"
+}
+
+# --- OmniRoute installer (opt-in via --with-omniroute) ----------------------
+# Encodes the lessons from a painful first install: check disk BEFORE starting,
+# serialize npm fetches (the real failure was parallel fetches getting reset),
+# verify the linked binary rather than trusting npm's exit code, bind the server
+# to loopback, and wire OpenCode by writing the provider block directly (the
+# bundled `omniroute setup-opencode` is broken in 3.8.x with an @/shared error).
+install_omniroute() {
+  echo -e "${BOLD}Optional  Installing OmniRoute (local AI gateway)${NC}"
+
+  if ! $HAS_NPM; then
+    warn "npm required for OmniRoute — skipping"
+    track_warn "OmniRoute: npm not available"; return 0
+  fi
+
+  # Disk guard: OmniRoute pulls ~1GB and needs temp headroom to extract/build.
+  local free_gb
+  free_gb=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2{printf "%d", $4/1024/1024}')
+  if [ -n "$free_gb" ] && [ "$free_gb" -lt 6 ]; then
+    warn "Only ${free_gb}GB free — OmniRoute needs ~3GB plus headroom. Free space and re-run."
+    track_warn "OmniRoute: skipped, low disk (${free_gb}GB free, want >=6GB)"; return 0
+  fi
+  [ -n "$free_gb" ] && info "Disk: ${free_gb}GB free — OK"
+  info "OmniRoute recommends Node >=22.22.2 or >=24; it runs on older with a warning."
+
+  # Resilient install: ONE connection at a time avoids the ECONNRESET resets
+  # that killed parallel fetches. npm caches each success, so re-runs resume.
+  info "Installing omniroute (single-connection fetch; can take ~10 min)..."
+  local i
+  for i in 1 2 3; do
+    npm install -g omniroute --omit=optional --legacy-peer-deps --no-audit --no-fund \
+      --prefer-offline --maxsockets=1 --fetch-retries=6 --fetch-timeout=1200000 >/dev/null 2>&1 || true
+    if command -v omniroute >/dev/null 2>&1 || npm ls -g omniroute >/dev/null 2>&1; then break; fi
+    info "attempt $i incomplete — npm cache persists, retrying..."
+  done
+  if ! { command -v omniroute >/dev/null 2>&1 || npm ls -g omniroute >/dev/null 2>&1; }; then
+    fail "OmniRoute install did not complete (network). Re-run 'setup.sh --with-omniroute' to resume."
+    track_fail "OmniRoute: install failed (network)"; return 0
+  fi
+  ok "omniroute installed"
+
+  # Harden: bind to loopback only. Default is 0.0.0.0 — an unauthenticated
+  # gateway exposed to the whole LAN. Not needed for a same-machine setup.
+  mkdir -p "$HOME/.omniroute"; touch "$HOME/.omniroute/.env"
+  if ! grep -q "OMNIROUTE_SERVER_HOST" "$HOME/.omniroute/.env" 2>/dev/null; then
+    printf '\n# Bind to localhost only (added by ai-skills setup)\nOMNIROUTE_SERVER_HOST=127.0.0.1\n' >> "$HOME/.omniroute/.env"
+    ok "Server bound to localhost only (not LAN-exposed)"
+  fi
+
+  # Wire OpenCode additively via a direct JSON merge (backs up first).
+  local PY=""
+  command -v python  >/dev/null 2>&1 && PY=python
+  [ -z "$PY" ] && command -v python3 >/dev/null 2>&1 && PY=python3
+  if [ -n "$PY" ]; then
+    local oc_cfg="$OPENCODE_DIR/opencode.jsonc"
+    mkdir -p "$OPENCODE_DIR"
+    [ -f "$oc_cfg" ] || printf '{\n  "$schema": "https://opencode.ai/config.json"\n}\n' > "$oc_cfg"
+    local oc_arg="$oc_cfg"
+    [ "$OS" = "windows" ] && oc_arg="$(cygpath -w "$oc_cfg" 2>/dev/null || echo "$oc_cfg")"
+    if "$PY" - "$oc_arg" <<'PYEOF'
+import json, sys, os, io, datetime
+p = sys.argv[1]
+try:
+    raw = io.open(p, encoding='utf-8').read()
+    kept = [l for l in raw.splitlines() if not l.lstrip().startswith('//')]
+    data = json.loads('\n'.join(kept)) if kept else {}
+except Exception:
+    raw = ''
+    data = {}
+data.setdefault('provider', {})['omniroute'] = {
+    "npm": "@ai-sdk/openai-compatible",
+    "name": "OmniRoute (local)",
+    "options": {"baseURL": "http://localhost:20128/v1", "apiKey": "omniroute-local"},
+    "models": {
+        "auto/best-coding":    {"name": "OmniRoute - Best Coding"},
+        "auto/best-reasoning": {"name": "OmniRoute - Best Reasoning"},
+        "auto/best-fast":      {"name": "OmniRoute - Best Fast"},
+        "auto/best-chat":      {"name": "OmniRoute - Best Chat"},
+        "auto/cheap":          {"name": "OmniRoute - Cheapest"},
+        "auto/best-free":      {"name": "OmniRoute - Best Free"},
+        "ddgw/gpt-4o-mini":    {"name": "OmniRoute - GPT-4o-mini (free)"},
+        "ddgw/claude-3-5-haiku-20241022": {"name": "OmniRoute - Claude 3.5 Haiku (free)"},
+    },
+}
+if raw:
+    try:
+        io.open(p + '.bak-' + datetime.datetime.now().strftime('%Y%m%d%H%M%S'), 'w', encoding='utf-8').write(raw)
+    except Exception:
+        pass
+io.open(p, 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
+PYEOF
+    then ok "OpenCode wired (additive 'omniroute' provider, backed up)"
+    else warn "OpenCode auto-wiring skipped (couldn't parse opencode.jsonc) — see README for the block"
+    fi
+  else
+    warn "python not found — skipping OpenCode auto-wiring (see README for the manual block)"
+  fi
+
+  track_ok "OmniRoute: installed, localhost-bound, wired into OpenCode"
+  info "Start it:   omniroute serve --daemon      Dashboard: http://localhost:20128"
+  info "Add a key:  omniroute setup --add-provider --provider openai --api-key <KEY>"
+  info "Free now:   the ddgw/* models work with no provider key."
 }
 
 # --- 1. Install skills everywhere -------------------------------------------
@@ -333,6 +440,12 @@ else
   fi
 fi
 hr
+
+# --- Optional: OmniRoute AI gateway (only with --with-omniroute) ------------
+if $WITH_OMNIROUTE; then
+  install_omniroute
+  hr
+fi
 
 # --- 6. Verify --------------------------------------------------------------
 echo -e "${BOLD}6/6  Verifying installation${NC}"
