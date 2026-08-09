@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinematic Storytelling"
+  short_description: "Design purposeful scroll narratives and motion"
+  default_prompt: "Use $cinematic-storytelling to storyboard the scroll narrative and motion system for this page."

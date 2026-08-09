@@ -2,7 +2,7 @@
 
 Every skill in this backup, grouped by category, with what each one *actually* does (verified by reading the full `SKILL.md`, not just the frontmatter one-liner) and — where two or more skills could both plausibly fire on the same request — a resolution rule for which one wins or how they combine.
 
-This file exists because a personal skill set this size (89 skills) inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster.
+This file exists because a personal skill set this size inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster. Run `python scripts/skill-router.py --list` for the current count and `manifest/use-case-profiles.json` for curated starting points.
 
 **Every skill below works unmodified in Claude Code, Codex CLI, Kimi Code, and OpenCode** — `SKILL.md` is an open format ([agentskills.io](https://agentskills.io/specification)) that all four tools load the same way: skill metadata (name + description) is read at startup, and the tool decides on its own when to pull in the full skill body. `setup.sh`/`setup.ps1` installs every skill below into all four tools' skill directories in one pass. The overlap-resolution rules in this file describe trigger behavior generically — they apply regardless of which of the four tools is running the skill. The exception is the Superpowers `SessionStart` hook noted in the Process/Methodology section below, which is Claude Code-specific tooling with no cross-tool equivalent yet.
 
@@ -52,6 +52,22 @@ Both systems have their own "check skills first" meta-rule and neither reference
 ---
 
 ## Design / Frontend / UI / Performance / SEO
+
+### Web Design OS additions
+
+| Skill | What it actually does |
+|---|---|
+| `web-design-os` | Entry-point orchestrator for brief, design contract, UX, responsive behavior, justified enhancement, implementation, visual QA, and critique. Routes to the existing library instead of replacing it. |
+| `experience-architect` | Defines the design read, audience, page job, experience concept, information architecture, states, responsive transformations, and implementation handoff before component work. |
+| `visual-qa` | Evidence loop across screenshots, DOM measurements, function, responsive behavior, accessibility, content, and performance, with top-five defect iteration. |
+| `creative-tech-selection` | Chooses the cheapest reliable implementation for each visual effect and requires a fallback, reduced-motion path, budget, and dependency check. |
+| `cinematic-storytelling` | Turns scroll into a purposeful narrative timeline with motion hierarchy, native-scroll fallback, and accessible degradation. |
+| `ai-asset-pipeline` | Plans provider-neutral image, video, audio, and 3D asset workflows, provenance, web derivatives, media accessibility, and fallback behavior without inventing integrations. |
+| `3d-web-experience` | Guides opt-in CSS 3D, Canvas, Three.js, R3F, GLB/GLTF, and shader work with device adaptation, scene budgets, and semantic fallbacks. |
+| `generative-interaction` | Designs seeded Canvas, particles, pointer, physics, and audio-reactive effects with deterministic testing, equivalent controls, and reduced-motion support. |
+| `award-critique` | Scores craft, originality, usability, motion, typography, content, performance, accessibility, maintainability, and technical innovation, then drives a fix-and-rescore loop. |
+
+**Web Design OS overlap resolution:** use `web-design-os` for a broad site request; use the narrowest focused skill for a specific phase. Keep existing `frontend-design`, `frontend-ui-engineering`, `accessibility`, `performance`, `seo`, `web-quality-audit`, `impeccable`, `taste-skill`, `gsap-framer-scroll-animation`, and browser testing as the foundation. Use 3D, generative, audio, smooth scrolling, and AI media only when the design brief and budget justify them.
 
 | Skill | Source | What it actually does |
 |---|---|---|

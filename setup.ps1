@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   ai-skills - Universal Setup (Windows native)
-  One command installs 89 skills into EVERY AI coding tool on this machine:
+  One command installs every bundled skill into EVERY AI coding tool on this machine:
   Claude Code, Codex CLI, Kimi Code, OpenCode - plus the universal
   ~/.agents/ directory so any future SKILL.md-compatible tool picks them up.
 
@@ -216,9 +216,8 @@ io.open(p, 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
 }
 
 # --- 1. Install skills everywhere -------------------------------------------
-Write-Host "1/6  Installing 89 skills to every AI tool" -ForegroundColor White
-
 $SkillCount = (Get-ChildItem (Join-Path $RepoDir "skills") -Directory).Count
+Write-Host "1/6  Installing $SkillCount skills to every AI tool" -ForegroundColor White
 
 Install-SkillsTo (Join-Path $ClaudeDir "skills")   "Claude Code"
 Install-SkillsTo (Join-Path $CodexDir "skills")    "Codex CLI"
@@ -460,7 +459,7 @@ if ($ReportFail.Count -gt 0) {
   Write-Host ""
 }
 
-Write-Host "89 skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
+Write-Host "$SkillCount skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
 Write-Host "Tools not yet installed on this machine are pre-staged - skills will be"
 Write-Host "there the moment you install them. Re-run this script anytime to resync."
 Write-Host ""

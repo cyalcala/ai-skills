@@ -1,6 +1,6 @@
 # ai-skills
 
-89 skills, one install, **every AI coding tool**: Claude Code, Codex CLI, Kimi Code, OpenCode — plus a universal fallback location any future SKILL.md-compatible tool picks up automatically.
+The complete skill bundle, one install, **every AI coding tool**: Claude Code, Codex CLI, Kimi Code, OpenCode, plus a universal fallback location any future SKILL.md-compatible tool picks up automatically.
 
 ```bash
 git clone https://github.com/cyalcala/ai-skills.git && cd ai-skills && bash setup.sh
@@ -13,7 +13,7 @@ git clone https://github.com/cyalcala/ai-skills.git; cd ai-skills; .\setup.ps1
 
 Or double-click `setup.cmd`.
 
-That's it. One command detects your platform, detects which AI tools you have, installs all 89 skills into **all of them**, and prints a status report. Skills for tools you haven't installed yet are pre-staged — the moment you install Codex, Kimi, or OpenCode, the skills are already there waiting.
+That's it. One command detects your platform, detects which AI tools you have, installs the complete bundled skill set into **all of them**, and prints a status report. Skills for tools you haven't installed yet are pre-staged, so the moment you install Codex, Kimi, or OpenCode, the skills are already there waiting.
 
 ## Why this works across tools
 
@@ -22,7 +22,7 @@ That's it. One command detects your platform, detects which AI tools you have, i
 ## What setup.sh does
 
 1. **Detects installed tools** — checks for `codex`/`kimi`/`opencode` on PATH *and* for each tool's own config directory (catches tools installed but not on the current shell's PATH)
-2. **Installs 89 skills to every tool**:
+2. **Installs every bundled skill to every tool**:
    | Tool | Target directory |
    |---|---|
    | Claude Code | `~/.claude/skills/` |
@@ -65,14 +65,20 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 | Path | What it is |
 |---|---|
 | `setup.sh` / `setup.ps1` / `setup.cmd` | Universal auto-setup (the main entry point) — installs to all 4 tools |
-| `skills/` | All 89 skills, full content, dereferenced from symlinks |
+| `skills/` | The complete skill library, full content, dereferenced from symlinks |
 | `config/CLAUDE.md` | Global instructions for Claude Code specifically |
 | `config/AGENTS.md` | Same instructions, tool-agnostic — goes to Codex, Kimi, OpenCode, and the universal `~/.agents/` location |
 | `config/settings.json` | Global Claude Code settings (hooks + enabled plugins) — Claude-only |
 | `config/superpowers/` | SessionStart hook that primes every session to check skills first — Claude-only |
 | `manifest/skill-lock.json` | Lock file tracking 8 registry-installed skills |
+| `manifest/use-case-profiles.json` | Curated starting routes over the complete skill library; setup still installs everything |
 | `.claude-plugin/` | Plugin marketplace manifest for `/plugin marketplace add` (Claude Code only) |
 | `CATALOG.md` | Full categorized index with overlap-resolution rules |
+| `docs/WEB-DESIGN-OS.md` | Web Design OS invocation, use-case routing, and source-boundary notes |
+| `scripts/skill-router.py` | Lists profiles or prints every matching skill and invocation token |
+| `scripts/validate-design-os.py` | Validates skill frontmatter, profiles, manifests, and stale counts |
+| `scripts/update-registry-skills.py` | Checks/applies registry-backed updates with dirty-worktree protection and local backups |
+| `.github/workflows/skill-maintenance.yml` | Weekly registry refresh plus a validation PR |
 | `OMNIROUTE.md` | OmniRoute operational notes — install troubleshooting, security hardening, model reliability findings, cost control |
 | `scripts/restore.sh` / `restore.ps1` | Legacy Claude-only restore scripts (use `setup.sh` instead) |
 | `scripts/upgrade-node-and-install-omniroute.ps1` | Windows personal-maintenance script (not onboarding): report-only Node status, opt-in Node upgrade, and the same resilient OmniRoute install |
@@ -82,21 +88,33 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 See [`CATALOG.md`](CATALOG.md) for the full categorized index with overlap-resolution rules for every pair of skills whose triggers could collide.
 
 - **Process / methodology** — Superpowers family (brainstorming, systematic-debugging, writing-plans, executing-plans, TDD, etc.) + ponytail minimalism enforcer
-- **Design / frontend / UI** — frontend-design, brand-guidelines, shadcn, frontend-ui-engineering, impeccable, taste-skill, emil-design-eng, gsap-framer-scroll-animation, performance, accessibility, SEO
+- **Design / frontend / UI** — Web Design OS bundle plus frontend-design, brand-guidelines, shadcn, frontend-ui-engineering, impeccable, taste-skill, emil-design-eng, gsap-framer-scroll-animation, performance, accessibility, SEO
 - **Diagrams / visual modeling** — 13+ skills: PlantUML (UML, architecture, cloud, network, bpmn, archimate, iot, security, data-analytics), excalidraw, graphviz, mindmap, canvas, vega, infographic, infocard
 - **Quality / debugging / review** — code review, simplification, systematic debugging, triage, security hardening, docs/ADRs, task-observer
 - **Platform / infra** — Cloudflare (Workers, Durable Objects, wrangler, Agents SDK), Supabase, git workflow, CI/CD, find-docs
 - **Specialty** — HeyGen video/avatar, graphify, llm-council, darwin-skill, claude-code-setup
 - **External tools** — codeburn, claude-mem, headroom
 
-## Skills list (89)
+## Skills list
 
 <details>
 <summary>Click to expand full list</summary>
 
-accessibility, agents-sdk, analyze-github-action-logs, api-and-interface-design, archimate, architecture, astro-developer, astro-pr-writer, best-practices, bpmn, brainstorming, brand-guidelines, browser-testing-with-devtools, canvas, ci-cd-and-automation, claude-code-setup, cloud, cloudflare, cloudflare-email-service, code-review-and-quality, code-simplification, context-engineering, core-web-vitals, darwin-skill, data-analytics, debugging-and-error-recovery, deprecation-and-migration, dispatching-parallel-agents, documentation-and-adrs, durable-objects, emil-design-eng, excalidraw-diagram-generator, executing-plans, find-docs, find-skills, finishing-a-development-branch, frontend-design, frontend-ui-engineering, git-workflow-and-versioning, graphify, graphviz, gsap-framer-scroll-animation, heygen-avatar, heygen-translate, heygen-video, idea-refine, impeccable, incremental-implementation, infocard, infographic, iot, llm-council, mindmap, mviz, network, performance, performance-optimization, planning-and-task-breakdown, ponytail, receiving-code-review, requesting-code-review, sandbox-sdk, security, security-and-hardening, seo, shadcn, shipping-and-launch, source-driven-development, spec-driven-development, subagent-driven-development, supabase, supabase-postgres-best-practices, systematic-debugging, task-observer, taste-skill, test-driven-development, triage, uml, using-agent-skills, using-git-worktrees, using-superpowers, vega, verification-before-completion, web-perf, web-quality-audit, workers-best-practices, wrangler, writing-plans, writing-skills
+3d-web-experience, accessibility, agents-sdk, ai-asset-pipeline, analyze-github-action-logs, api-and-interface-design, archimate, architecture, astro-developer, astro-pr-writer, award-critique, best-practices, bpmn, brainstorming, brand-guidelines, browser-testing-with-devtools, canvas, cinematic-storytelling, ci-cd-and-automation, claude-code-setup, cloud, cloudflare, cloudflare-email-service, code-review-and-quality, code-simplification, context-engineering, core-web-vitals, creative-tech-selection, darwin-skill, data-analytics, debugging-and-error-recovery, deprecation-and-migration, design-taste-frontend, dispatching-parallel-agents, documentation-and-adrs, durable-objects, emil-design-eng, experience-architect, excalidraw-diagram-generator, executing-plans, find-docs, find-skills, finishing-a-development-branch, frontend-design, frontend-ui-engineering, generative-interaction, git-workflow-and-versioning, graphify, graphviz, gsap-framer-scroll-animation, heygen-avatar, heygen-translate, heygen-video, idea-refine, impeccable, incremental-implementation, infocard, infographic, iot, llm-council, mindmap, mviz, network, performance, performance-optimization, planning-and-task-breakdown, ponytail, receiving-code-review, requesting-code-review, sandbox-sdk, security, security-and-hardening, seo, shadcn, shipping-and-launch, source-driven-development, spec-driven-development, subagent-driven-development, supabase, supabase-postgres-best-practices, systematic-debugging, task-observer, test-driven-development, triage, uml, using-agent-skills, using-git-worktrees, using-superpowers, vega, verification-before-completion, visual-qa, web-design-os, web-perf, web-quality-audit, workers-best-practices, wrangler, writing-plans, writing-skills
 
 </details>
+
+## Web Design OS
+
+For ambitious but sensible websites, use the portable orchestrator and route by need:
+
+```bash
+python scripts/skill-router.py --list
+python scripts/skill-router.py --use-case web-design
+python scripts/validate-design-os.py
+```
+
+Invoke `/web-design-os` in Claude Code or `$web-design-os` in Codex. It coordinates the existing design, frontend, accessibility, performance, SEO, and browser-testing skills with the focused experience bundle. Read [`docs/WEB-DESIGN-OS.md`](docs/WEB-DESIGN-OS.md) for the workflow and honest integration boundaries.
 
 ## External tools
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Web Experience"
+  short_description: "Build performant 3D enhancements with fallbacks"
+  default_prompt: "Use $3d-web-experience to design a performant 3D enhancement with an accessible fallback."

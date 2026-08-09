@@ -1,12 +1,13 @@
 {
   "name": "full-setup",
-  "description": "Cyrus Alcala's full Claude Code skill set — process/methodology, design, diagrams, quality, platform, and specialty skills, all vetted against the live skills.sh registry",
-  "version": "1.0.0",
+  "description": "Cyrus Alcala's portable Claude Code skill set with the complete process, design, diagrams, quality, platform, and specialty library",
+  "version": "1.1.0",
   "author": {
     "name": "cyalcala"
   },
   "homepage": "https://github.com/cyalcala/ai-skills",
   "repository": "https://github.com/cyalcala/ai-skills",
+  "skills": ["./skills/"],
   "license": "MIT",
   "keywords": ["skills", "claude-code", "backup", "personal-setup"]
 }

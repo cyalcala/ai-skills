@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Asset Pipeline"
+  short_description: "Plan generated assets for the web"
+  default_prompt: "Use $ai-asset-pipeline to turn this visual concept into a production-ready asset plan and web pipeline."

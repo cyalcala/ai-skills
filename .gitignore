@@ -4,3 +4,7 @@
 # OS/editor noise
 .DS_Store
 Thumbs.db
+
+# Timestamped local safety copies made by registry update automation
+.backups/
+__pycache__/

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Generative Interaction"
+  short_description: "Design restrained generative web interactions"
+  default_prompt: "Use $generative-interaction to design a restrained generative interaction with graceful degradation."

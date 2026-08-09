@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 #  ai-skills — Universal Setup
-#  One command installs 89 skills into EVERY AI coding tool on this machine:
+#  One command installs every bundled skill into EVERY AI coding tool on this machine:
 #  Claude Code, Codex CLI, Kimi Code, OpenCode — plus the universal
 #  ~/.agents/ directory so any future SKILL.md-compatible tool picks them up.
 #
@@ -250,9 +250,8 @@ PYEOF
 }
 
 # --- 1. Install skills everywhere -------------------------------------------
-echo -e "${BOLD}1/6  Installing 89 skills to every AI tool${NC}"
-
 SKILL_COUNT=$(ls -d "$REPO_DIR/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
+echo -e "${BOLD}1/6  Installing $SKILL_COUNT skills to every AI tool${NC}"
 
 install_skills_to "$CLAUDE_DIR/skills"    "Claude Code"
 install_skills_to "$CODEX_DIR/skills"     "Codex CLI"
@@ -502,7 +501,7 @@ if [ ${#REPORT_FAIL[@]} -gt 0 ]; then
   echo ""
 fi
 
-echo -e "89 skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
+echo -e "$SKILL_COUNT skills are now live in Claude Code, Codex CLI, Kimi Code, and OpenCode."
 echo -e "Tools not yet installed on this machine are pre-staged — skills will be"
 echo -e "there the moment you install them. Re-run this script anytime to resync."
 echo ""

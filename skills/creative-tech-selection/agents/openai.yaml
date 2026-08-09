@@ -1,0 +1,4 @@
+interface:
+  display_name: "Creative Tech Selection"
+  short_description: "Choose the simplest reliable visual technology"
+  default_prompt: "Use $creative-tech-selection to select the right implementation approach for this effect."

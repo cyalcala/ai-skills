@@ -1,0 +1,6 @@
+interface:
+  display_name: "Web Design OS"
+  short_description: "Orchestrate an accessible web design pipeline"
+  default_prompt: "Use $web-design-os to plan, build, audit, and iterate an ambitious web experience."
+policy:
+  allow_implicit_invocation: true

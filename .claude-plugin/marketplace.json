@@ -4,12 +4,12 @@
     "name": "cyalcala",
     "url": "https://github.com/cyalcala"
   },
-  "description": "Cyrus Alcala's personal Claude Code skill backup, installable as a plugin — 89 skills plus the Superpowers priming hook",
+  "description": "Cyrus Alcala's portable Claude Code skill backup, installable as a plugin, with the complete skill bundle plus the Superpowers priming hook",
   "plugins": [
     {
       "name": "full-setup",
       "source": "./",
-      "description": "All 88 installed skills: process/methodology, design, diagrams, quality, platform, specialty. See CATALOG.md in the repo for the full categorized breakdown and overlap-resolution notes."
+      "description": "The complete installed skill bundle: process, design, diagrams, quality, platform, and specialty skills. See CATALOG.md and manifest/use-case-profiles.json for routing."
     },
     {
       "name": "superpowers-hooks",

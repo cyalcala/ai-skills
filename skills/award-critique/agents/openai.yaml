@@ -1,0 +1,4 @@
+interface:
+  display_name: "Award Critique"
+  short_description: "Score and improve premium web experiences"
+  default_prompt: "Use $award-critique to score this experience, find its five highest-impact defects, and propose fixes."

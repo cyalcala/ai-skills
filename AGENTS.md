@@ -1,0 +1,8 @@
+# ai-skills repository instructions
+
+- `/graphify` is a hard trigger. When the user types it, use the installed `graphify` skill before doing anything else.
+- This repository is the source of truth for every directory under `skills/`. Install and maintain the complete bundle; use profiles only to choose a starting route.
+- For broad web-design, landing-page, portfolio, marketing-site, immersive, or Awwwards requests, invoke `$web-design-os` first, then route to the narrowest supporting skills.
+- Use `python scripts/skill-router.py --use-case <profile>` to inspect the curated route and `python scripts/validate-design-os.py` before claiming repository work is complete.
+- Preserve portability: use standard `SKILL.md`, avoid tool-specific assumptions in skill bodies, and document Claude Code slash invocation plus Codex `$skill-name` invocation when adding skills.
+- Keep the source brief and non-buildable capability boundaries documented in `docs/SOURCE-BRIEF.md`.

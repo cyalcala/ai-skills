@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "description": "Curated starting points over the complete bundled skill library. Setup still installs every skill.",
+  "profiles": {
+    "web-design": [
+      "web-design-os", "experience-architect", "frontend-design", "frontend-ui-engineering", "design-taste-frontend",
+      "accessibility", "visual-qa", "creative-tech-selection", "cinematic-storytelling", "award-critique",
+      "ai-asset-pipeline", "3d-web-experience", "generative-interaction", "gsap-framer-scroll-animation",
+      "emil-design-eng", "impeccable", "shadcn", "performance", "performance-optimization", "web-perf",
+      "core-web-vitals", "seo", "web-quality-audit", "browser-testing-with-devtools", "best-practices"
+    ],
+    "product-ui": [
+      "frontend-ui-engineering", "accessibility", "shadcn", "impeccable", "performance-optimization",
+      "core-web-vitals", "seo", "web-quality-audit", "browser-testing-with-devtools", "security",
+      "api-and-interface-design", "architecture", "test-driven-development"
+    ],
+    "immersive-web": [
+      "web-design-os", "experience-architect", "creative-tech-selection", "cinematic-storytelling",
+      "3d-web-experience", "generative-interaction", "ai-asset-pipeline", "gsap-framer-scroll-animation",
+      "frontend-design", "design-taste-frontend", "accessibility", "performance", "web-perf", "visual-qa",
+      "award-critique", "browser-testing-with-devtools"
+    ],
+    "quality-hardening": [
+      "visual-qa", "award-critique", "web-quality-audit", "accessibility", "performance", "performance-optimization",
+      "core-web-vitals", "web-perf", "seo", "best-practices", "security", "security-and-hardening",
+      "browser-testing-with-devtools", "verification-before-completion"
+    ],
+    "architecture-and-diagrams": [
+      "architecture", "uml", "archimate", "bpmn", "cloud", "network", "iot", "data-analytics", "graphviz",
+      "excalidraw-diagram-generator", "canvas", "mindmap", "vega", "infographic", "infocard"
+    ],
+    "cloud-and-platform": [
+      "cloud", "cloudflare", "wrangler", "workers-best-practices", "durable-objects", "astro-developer",
+      "astro-pr-writer", "supabase", "supabase-postgres-best-practices", "sandbox-sdk", "agents-sdk",
+      "api-and-interface-design", "ci-cd-and-automation"
+    ],
+    "agent-and-automation": [
+      "agents-sdk", "claude-code-setup", "using-agent-skills", "using-superpowers", "subagent-driven-development",
+      "dispatching-parallel-agents", "task-observer", "context-engineering", "llm-council", "graphify",
+      "find-skills", "find-docs", "ci-cd-and-automation"
+    ],
+    "delivery-and-maintenance": [
+      "planning-and-task-breakdown", "writing-plans", "executing-plans", "incremental-implementation",
+      "test-driven-development", "verification-before-completion", "requesting-code-review", "receiving-code-review",
+      "finishing-a-development-branch", "git-workflow-and-versioning", "shipping-and-launch", "analyze-github-action-logs",
+      "triage", "debugging-and-error-recovery", "systematic-debugging", "deprecation-and-migration"
+    ],
+    "documents-and-publishing": [
+      "writing-skills", "documentation-and-adrs", "source-driven-development", "writing-plans", "bpmn", "vega",
+      "infographic", "infocard"
+    ]
+  }
+}

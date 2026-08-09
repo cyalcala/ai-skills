@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual QA"
+  short_description: "Run screenshot and interface quality checks"
+  default_prompt: "Use $visual-qa to inspect this implementation, identify the top defects, and verify the fixes."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Experience Architect"
+  short_description: "Turn a brief into an experience plan"
+  default_prompt: "Use $experience-architect to define the feeling, structure, and technical direction for this site."
