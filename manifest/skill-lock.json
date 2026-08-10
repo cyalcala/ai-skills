@@ -73,6 +73,15 @@
       "skillFolderHash": "cb6e53477eaf04e6daeca22feacb85f9ce20d40c",
       "installedAt": "2026-08-06T15:49:44.908Z",
       "updatedAt": "2026-08-06T15:49:44.908Z"
+    },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/blader/humanizer.git",
+      "skillPath": "SKILL.md",
+      "skillFolderHash": "523374dee72d67c7b2b5f858ea0094ffda49c3ac",
+      "installedAt": "2026-08-10T15:03:24.014Z",
+      "updatedAt": "2026-08-10T15:03:24.014Z"
     }
   },
   "dismissed": {

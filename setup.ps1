@@ -301,7 +301,8 @@ $RegistrySkills = @(
   "github/awesome-copilot@excalidraw-diagram-generator",
   "github/awesome-copilot@gsap-framer-scroll-animation",
   "upstash/context7@find-docs",
-  "dietrichgebert/ponytail@ponytail"
+  "dietrichgebert/ponytail@ponytail",
+  "blader/humanizer@humanizer"
 )
 
 if ($NoRegistry) {

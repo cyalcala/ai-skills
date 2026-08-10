@@ -344,6 +344,7 @@ REGISTRY_SKILLS=(
   "github/awesome-copilot@gsap-framer-scroll-animation"
   "upstash/context7@find-docs"
   "dietrichgebert/ponytail@ponytail"
+  "blader/humanizer@humanizer"
 )
 
 if $NO_REGISTRY; then
