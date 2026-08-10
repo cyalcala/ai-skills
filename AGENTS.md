@@ -6,3 +6,4 @@
 - Use `python scripts/skill-router.py --use-case <profile>` to inspect the curated route and `python scripts/validate-design-os.py` before claiming repository work is complete.
 - Preserve portability: use standard `SKILL.md`, avoid tool-specific assumptions in skill bodies, and document Claude Code slash invocation plus Codex `$skill-name` invocation when adding skills.
 - Keep the source brief and non-buildable capability boundaries documented in `docs/SOURCE-BRIEF.md`.
+- If a visitor asks what this repo is for, explain it as a reusable skill system: a way to make AI coding helpers more consistent, more discoverable, and easier to maintain across tools.

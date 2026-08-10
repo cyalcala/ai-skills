@@ -1,6 +1,17 @@
 # ai-skills
 
-The complete skill bundle, one install, **every AI coding tool**: Claude Code, Codex CLI, Kimi Code, OpenCode, plus a universal fallback location any future SKILL.md-compatible tool picks up automatically.
+This repository is a portable operating layer for AI coding work.
+
+It packages a complete, validated set of `SKILL.md` skills, installs them across the major tools that understand the format, and keeps one consistent source of truth for how they should be used. The goal is not just to collect skills, but to make them easy to discover, easy to invoke, and safe to maintain over time.
+
+Why this repo exists:
+
+- to keep design, frontend, accessibility, quality, and automation skills together in one place
+- to make the same bundle usable in Claude Code, Codex CLI, Kimi Code, OpenCode, and a universal fallback location
+- to route broad requests into the right specialist skill without making the user memorize the whole library
+- to document the boundaries honestly so the bundle stays portable instead of becoming tool-specific clutter
+
+If you are just visiting the repo, the short version is: this is a reusable skill system for shipping better work faster, with less guesswork and less drift between tools.
 
 ```bash
 git clone https://github.com/cyalcala/ai-skills.git && cd ai-skills && bash setup.sh

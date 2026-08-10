@@ -1,10 +1,22 @@
 # Web Design OS
 
-This repository is a portable source of truth for the complete skill bundle. The nine focused skills added for ambitious, sensible web work are:
+This repository is a portable source of truth for the complete skill bundle.
+
+Web Design OS exists because design work gets worse when the bundle is either too vague to steer decisions or too tied to one tool to travel. The point here is to keep the core craft portable while adding a clear routing layer for the kinds of requests that show up again and again: product pages, landing pages, immersive sections, quality passes, and critique loops.
+
+The nine focused skills added for ambitious, sensible web work are:
 
 `web-design-os`, `experience-architect`, `visual-qa`, `creative-tech-selection`, `cinematic-storytelling`, `ai-asset-pipeline`, `3d-web-experience`, `generative-interaction`, and `award-critique`.
 
 They are deliberately composable with the existing design, frontend, accessibility, performance, SEO, browser-testing, and implementation skills. They do not pretend to provide native image/video generation, Figma sync, multiplayer design, a visual timeline editor, or an FPS preview. They encode the durable workflows around those ideas: asset manifests, explicit provider boundaries, progressive fallbacks, performance budgets, and evidence-based critique.
+
+In practice, that means the repo gives you a repeatable path:
+
+1. understand the page job and experience shape
+2. choose the least risky implementation that can still achieve the effect
+3. build with accessibility and performance constraints up front
+4. verify with screenshots, measurements, and behavior checks
+5. critique what is actually shipped instead of what was intended
 
 ## Invoke by use case
 

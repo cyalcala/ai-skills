@@ -1,6 +1,8 @@
 # Skill Catalog
 
-Every skill in this backup, grouped by category, with what each one *actually* does (verified by reading the full `SKILL.md`, not just the frontmatter one-liner) and — where two or more skills could both plausibly fire on the same request — a resolution rule for which one wins or how they combine.
+Every skill in this backup, grouped by category, with what each one *actually* does (verified by reading the full `SKILL.md`, not just the frontmatter one-liner) and - where two or more skills could both plausibly fire on the same request - a resolution rule for which one wins or how they combine.
+
+This file is the bridge between the repo's ambition and its day-to-day usability. It helps a new visitor understand what the bundle is for, which skills belong together, and how to avoid duplicate or conflicting invocations.
 
 This file exists because a personal skill set this size inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster. Run `python scripts/skill-router.py --list` for the current count and `manifest/use-case-profiles.json` for curated starting points.
 

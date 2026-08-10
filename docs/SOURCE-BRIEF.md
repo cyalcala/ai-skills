@@ -2,6 +2,8 @@
 
 The three supplied briefs converge on a professional web-design operating system rather than a pile of disconnected prompts.
 
+This matters because the repo is meant to be useful to a stranger reading it for the first time. The documentation should explain not only what the bundle contains, but why it is organized this way: to keep the reusable parts portable, to keep the non-portable parts explicit, and to route requests into the right specialist skill without forcing the user to memorize the whole library.
+
 ## Adopted
 
 - keep the existing design foundation and route to it instead of duplicating it;
