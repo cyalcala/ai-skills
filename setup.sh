@@ -126,9 +126,16 @@ install_skills_to() {
   local target="$1" label="$2"
   mkdir -p "$target"
   # Remove symlinks first (registry-installed skills are symlinks) so cp
-  # doesn't fail trying to overwrite a symlink-to-dir with a real dir
-  find "$target" -maxdepth 1 -type l -exec rm {} \; 2>/dev/null || true
-  cp -rf "$REPO_DIR/skills/." "$target/"
+  # doesn't fail trying to overwrite a symlink-to-dir with a real dir.
+  # Preserve the reserved 'synced' folder (used by Claude Code for synced skills).
+  find "$target" -maxdepth 1 -type l ! -name "synced" -exec rm {} \; 2>/dev/null || true
+  # Copy each skill directory individually, skipping the reserved 'synced' name
+  for skill_dir in "$REPO_DIR/skills"/*/; do
+    local skill_name
+    skill_name="$(basename "$skill_dir")"
+    [ "$skill_name" = "synced" ] && continue
+    cp -rf "$skill_dir" "$target/$skill_name"
+  done
   ok "$label ($target)"
 }
 

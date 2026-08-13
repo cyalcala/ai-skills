@@ -90,10 +90,14 @@ Write-Host ""
 function Install-SkillsTo($target, $label) {
   New-Item -ItemType Directory -Force -Path $target | Out-Null
   # Remove existing symlinks first (registry-installed skills are symlinks)
+  # but preserve the reserved 'synced' folder (used by Claude Code for synced skills)
   Get-ChildItem $target -ErrorAction SilentlyContinue | Where-Object {
-    $_.Attributes -band [IO.FileAttributes]::ReparsePoint
+    ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and ($_.Name -ne "synced")
   } | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
-  Copy-Item -Path (Join-Path $RepoDir "skills\*") -Destination $target -Recurse -Force
+  # Copy skills but never overwrite the reserved 'synced' directory
+  Get-ChildItem (Join-Path $RepoDir "skills") -Directory | Where-Object { $_.Name -ne "synced" } | ForEach-Object {
+    Copy-Item -Path $_.FullName -Destination (Join-Path $target $_.Name) -Recurse -Force
+  }
   Write-Ok "$label ($target)"
 }
 

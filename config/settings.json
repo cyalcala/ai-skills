@@ -1,6 +1,4 @@
 {
-  "enableWorkflows": true,
-  "skipWorkflowUsageWarning": true,
   "hooks": {
     "SessionStart": [
       {
@@ -8,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"C:/Users/admin/.claude/superpowers/session-start-hook.mjs\"",
+            "command": "node \"~/.claude/superpowers/session-start-hook.mjs\"",
             "async": false
           }
         ]

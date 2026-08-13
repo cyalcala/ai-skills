@@ -1,5 +1,4 @@
 ---
-version: 3.2.0 # x-release-please-version
 name: heygen-video
 description: |
   Generate HeyGen presenter videos via the v3 Video Agent pipeline — handles Frame Check
@@ -20,9 +19,10 @@ description: |
   NOT for: avatar creation or identity setup (use heygen-avatar first), cinematic footage
   or b-roll without a presenter, translating videos, TTS-only, or streaming avatars.
 argument-hint: "[topic_or_script] [--avatar avatar_id]"
-homepage: https://developers.heygen.com/docs/quick-start
 allowed-tools: Bash, WebFetch, Read, Write, mcp__heygen__*
 metadata:
+  version: "3.2.0"
+  homepage: https://developers.heygen.com/docs/quick-start
   openclaw:
     requires:
       env:

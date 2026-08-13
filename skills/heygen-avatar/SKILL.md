@@ -1,6 +1,7 @@
 ---
-version: 3.2.0 # x-release-please-version
 name: heygen-avatar
+metadata:
+  version: "3.2.0"
 description: |
   Create a persistent HeyGen avatar — a reusable face + voice identity for the agent,
   the user, or any named character — powered by HeyGen Avatar V technology.

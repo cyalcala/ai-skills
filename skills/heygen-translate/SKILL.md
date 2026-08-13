@@ -1,5 +1,4 @@
 ---
-version: 3.2.0 # x-release-please-version
 name: heygen-translate
 description: |
   Translate and dub a video into another language with voice cloning and lip-sync,
@@ -27,7 +26,9 @@ description: |
   (use heygen-avatar), TTS-only synthesis (use heygen-video with audio-only
   output), or text-only translation.
 argument-hint: "[video_url_or_path] [--to language]"
-homepage: https://docs.heygen.com/reference/video-translate
+metadata:
+  version: "3.2.0"
+  homepage: https://docs.heygen.com/reference/video-translate
 allowed-tools: Bash, WebFetch, Read, Write, mcp__heygen__*
 metadata:
   openclaw:
