@@ -30,3 +30,14 @@
 - For systematic copy editing passes, use `/copy-editing`.
 - The recommended workflow: Write → `/copychief` review → `/compliance-checker` audit → Ship.
 - Name-collision variants: `oztunc-copywriting`, `oztunc-copy-editing`, `oztunc-content-strategy` are Ogilvy-school originals from boraoztunc; `jaymes-ad-creative`, `jaymes-seo-audit` are from realjaymes; `wagner-case-study-builder` is from BrianRWagner.
+
+## Coding Discipline & Efficiency
+
+- For coding discipline guardrails (think before coding, simplicity first, surgical changes, goal-driven execution), use `/karpathy-skills`. Derived from Andrej Karpathy's observations.
+- For token efficiency, use `/caveman`. Cuts output tokens 65%. Levels: lite, full, ultra, wenyan. Activate with "caveman mode" or `/caveman`.
+- For persistent multi-step planning that survives /clear, use `/planning-with-files`. Creates task_plan.md, findings.md, progress.md on disk.
+- For UI/UX design intelligence (79 styles, 192 palettes, 74 font pairings), use `/ui-pro-max`.
+- For Claude Code config security scanning, use `/ecc-security-scan`. Runs AgentShield against .claude/ directory.
+- For context/cost visibility, install the `claude-hud` plugin: `claude plugin install claude-hud`.
+- CLI tools: `repomix` (pack repo for LLM), `codegraph` (index code into knowledge graph).
+- Full audit of all 30 Charlie Hills items: `docs/CHARLIE-HILLS-30.md`.
