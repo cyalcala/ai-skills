@@ -1,5 +1,15 @@
 # ai-skills repository instructions
 
+## Primary coding skill system: agent-skills (addyosmani)
+
+- The focal skill system for all coding work is **addyosmani/agent-skills** (v0.6.7), backed up under `skills/agent-skills-addy/`.
+- It replaces superpowers by obra as the session-start meta-skill and lifecycle router.
+- The `using-agent-skills` meta-skill is injected at session start. It governs skill discovery and invocation for all engineering tasks.
+- Slash commands: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship`, `/webperf`
+- Agent personas: code-reviewer, security-auditor, test-engineer, web-performance-auditor
+
+## Design, marketing, and general routing
+
 - `/graphify` is a hard trigger. When the user types it, use the installed `graphify` skill before doing anything else.
 - This repository is the source of truth for the complete bundle under `skills/`; setup scripts must keep every supported agent and the universal fallback aligned.
 - For broad web-design, landing-page, portfolio, marketing-site, immersive, or Awwwards requests, invoke `/web-design-os` first and route to the narrowest supporting skills.
