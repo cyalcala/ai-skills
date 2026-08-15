@@ -1,17 +1,39 @@
 # ai-skills
 
-This repository is a portable operating layer for AI coding work.
+A personal, portable skill library for AI coding and creative tools — built so that what you've taught your AI assistant once, it knows everywhere, from now on.
 
-It packages a complete, validated set of `SKILL.md` skills, installs them across the major tools that understand the format, and keeps one consistent source of truth for how they should be used. The goal is not just to collect skills, but to make them easy to discover, easy to invoke, and safe to maintain over time.
+## What this is
 
-Why this repo exists:
+This repository is the single source of truth for a library of 200+ [`SKILL.md`](https://agentskills.io/specification) skills — structured playbooks that tell an AI assistant *how* to approach a class of work, not just what to output. It spans real engineering discipline (spec-first development, TDD, systematic debugging, code review, git workflow), a full web-design pipeline (experience architecture, visual QA, motion and 3D, accessibility, performance, SEO), a 13+ skill diagram-generation set (UML, BPMN, ArchiMate, cloud/network topology, mind maps, infographics), a 112-skill direct-response and marketing-copy suite pulled from five separate copywriting repositories, and a run of specialty tools — HeyGen video generation, a 5-persona LLM council for pressure-testing decisions, a knowledge-graph builder for exploring unfamiliar codebases.
 
-- to keep design, frontend, accessibility, quality, and automation skills together in one place
-- to make the same bundle usable in Claude Code, Codex CLI, Kimi Code, OpenCode, and a universal fallback location
-- to route broad requests into the right specialist skill without making the user memorize the whole library
-- to document the boundaries honestly so the bundle stays portable instead of becoming tool-specific clutter
+None of that is useful scattered. A skill that only lives in one tool, or only in one person's memory of "I think I have something for that," might as well not exist the next time it's needed. That's the actual problem this repo solves: it turns a pile of individually useful prompts into one maintained system.
 
-If you are just visiting the repo, the short version is: this is a reusable skill system for shipping better work faster, with less guesswork and less drift between tools.
+## Why it exists
+
+This collection didn't arrive as a clean package — it accreted, session by session, out of real work: the Superpowers methodology framework, later replaced by addyosmani/agent-skills as the primary coding router; official Anthropic skills; a curated 30-item tool list triaged one by one into installed, reference-only, already-present, or skipped, with nothing added on reputation alone; a three-brief synthesis for the Web Design OS; five independent marketing-skill repositories merged into a single bundle. Left alone, growth like that turns into a junk drawer — skills with colliding trigger phrases that both fire on the same request, no record of which repo something came from or whether it's still trustworthy, duplicated copies that quietly drift apart, and knowledge that survives only in one person's head until the machine gets wiped.
+
+So the repo runs on a few explicit rules instead:
+
+- **Every skill earns its place in writing.** [`CATALOG.md`](CATALOG.md) records what each skill *actually* does — verified by reading the full body, not just the one-line frontmatter — and for every pair that could plausibly both fire on the same request, which one wins and why.
+- **Nothing gets fabricated.** Where source material described a capability this bundle can't actually deliver — native multimodal generation, live Figma sync, and the like — [`docs/SOURCE-BRIEF.md`](docs/SOURCE-BRIEF.md) says so directly instead of quietly overpromising.
+- **New candidates are triaged, not just added.** Registry scan results, install counts, and redundancy against what's already installed all get checked before anything joins the bundle — see [`docs/CHARLIE-HILLS-30.md`](docs/CHARLIE-HILLS-30.md) for the record of one such pass.
+- **The bundle stays tool-agnostic.** Skill bodies avoid tool-specific assumptions, so the same file works no matter which supported tool loads it.
+
+## How it's organized
+
+At the top level the library sorts into families — process/methodology, design/frontend/UI, diagrams and visual modeling, quality/review, and platform/infra, plus a set of specialty tools — cataloged in [`CATALOG.md`](CATALOG.md), with the 112-skill marketing and copywriting suite mapped separately in [`docs/COPYWRITING-SKILLS.md`](docs/COPYWRITING-SKILLS.md). Two more pieces exist purely to keep a library this size navigable day to day: [`manifest/use-case-profiles.json`](manifest/use-case-profiles.json) groups skills into nine curated starting routes — `web-design`, `product-ui`, `quality-hardening`, `agent-and-automation`, and more — for when you know the job but not which skill covers it, and [`scripts/skill-router.py`](scripts/skill-router.py) prints those routes, or the full inventory, from the command line. Full breakdown in [How the skill set is organized](#how-the-skill-set-is-organized) below.
+
+## Invoke it anytime, anywhere, in any setup
+
+The point of all that structure is that you shouldn't have to think about it in the moment. A skill written once activates itself — every supported tool reads skill descriptions at startup and pulls in the matching one automatically when a request fits its trigger. When you want to be explicit instead, call it directly: a slash command in Claude Code (`/web-design-os`, `/spec`, `/copychief`), a `$skill-name` token in Codex, or the same plain-language trigger phrase in any of them.
+
+That behavior isn't tied to one tool or one machine:
+
+- **Any tool** — `SKILL.md` is an open format, and the identical skill folder runs unmodified in Claude Code, Codex CLI, Kimi Code, OpenCode, and Gemini CLI, plus a universal `~/.agents/skills/` fallback for whatever comes next. One setup pass installs the complete bundle into all of them at once — mechanism explained in [Why this works across tools](#why-this-works-across-tools).
+- **Any machine** — the whole environment is one clone and one script away. `bash setup.sh` (or `.\setup.ps1` on Windows) rebuilds it from scratch and pre-stages skills for tools you haven't installed yet, so the moment you add Codex or Kimi later, the skills are already sitting there waiting.
+- **Any existing setup** — installs are additive and idempotent. Pre-existing custom skills are never overwritten, existing configs are backed up before being touched, and re-running after every pull is the expected way to stay in sync.
+
+Short version, if you're just passing through: this is a reusable, cross-tool skill system for shipping better work faster, with less guesswork and less drift between tools — built to be picked up cold, on any machine, by future-me or anyone else who clones it.
 
 ```bash
 git clone https://github.com/cyalcala/ai-skills.git && cd ai-skills && bash setup.sh
