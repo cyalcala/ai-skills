@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated": "2026-08-15T00:30:25Z",
-    "skill_count": 217,
+    "generated": "2026-08-28T05:29:10Z",
+    "skill_count": 218,
     "category_count": 11,
     "profile_count": 9,
     "regenerate": "python scripts/generate-skill-registry.py"
@@ -276,7 +276,8 @@
         "daily-briefing-builder",
         "plan-my-day",
         "meeting-prep",
-        "youtube-summarizer"
+        "youtube-summarizer",
+        "scrollcraft"
       ]
     }
   },
@@ -296,6 +297,7 @@
       "3d-web-experience",
       "generative-interaction",
       "gsap-framer-scroll-animation",
+      "scrollcraft",
       "emil-design-eng",
       "impeccable",
       "shadcn",
@@ -332,6 +334,7 @@
       "generative-interaction",
       "ai-asset-pipeline",
       "gsap-framer-scroll-animation",
+      "scrollcraft",
       "frontend-design",
       "design-taste-frontend",
       "accessibility",
@@ -1801,6 +1804,14 @@
       "description": "When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions \"schema markup,\" \"structured data,\" \"JSON-LD,\" \"rich snippets,\" \"schema.org,\" \"FAQ schema,\" \"product schema,\" \"review schema,\" \"breadcrumb schema,\" \"Google rich results,\" \"knowledge panel,\" \"star ratings in search,\" or \"add structured data.\" Use this whenever someone wants their pages to show enhanced results in Google. For broader SEO issues, see seo-audit. For AI search optimization, see ai-seo.",
       "category": "quality",
       "invoke": "/schema"
+    },
+    "scrollcraft": {
+      "name": "scrollcraft",
+      "dir": "scrollcraft",
+      "version": null,
+      "description": "",
+      "category": "uncategorized",
+      "invoke": "/scrollcraft"
     },
     "security": {
       "name": "security",

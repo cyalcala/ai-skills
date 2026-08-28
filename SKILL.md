@@ -1,22 +1,22 @@
 ---
 name: ai-skills-registry
-description: "Unified registry of 217 skills — machine-readable index with routing, categories, use-case profiles, and invocation reference. Auto-generated from skills/*/SKILL.md. Re-run: python scripts/generate-skill-registry.py"
+description: "Unified registry of 218 skills — machine-readable index with routing, categories, use-case profiles, and invocation reference. Auto-generated from skills/*/SKILL.md. Re-run: python scripts/generate-skill-registry.py"
 metadata:
   version: 1.0.0
-  generated: 2026-08-15T00:29:37Z
-  skill_count: 217
+  generated: 2026-08-28T05:26:01Z
+  skill_count: 218
   category_count: 11
   profile_count: 9
 ---
 
-# AI Skills Registry (217 skills)
+# AI Skills Registry (218 skills)
 
 Machine-readable, agent-invokable, always regenerable.
 
 ```
 Regenerate:  python scripts/generate-skill-registry.py
 JSON export: python scripts/generate-skill-registry.py --json
-Last built:  2026-08-15T00:29:37Z
+Last built:  2026-08-28T05:26:01Z
 ```
 
 ## Quick Route
@@ -86,7 +86,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 
 ### immersive-web
 
-`web-design-os`, `experience-architect`, `creative-tech-selection`, `cinematic-storytelling`, `3d-web-experience`, `generative-interaction`, `ai-asset-pipeline`, `gsap-framer-scroll-animation`, `frontend-design`, `design-taste-frontend`, `accessibility`, `performance`, `web-perf`, `visual-qa`, `award-critique`, `browser-testing-with-devtools`
+`web-design-os`, `experience-architect`, `creative-tech-selection`, `cinematic-storytelling`, `3d-web-experience`, `generative-interaction`, `ai-asset-pipeline`, `gsap-framer-scroll-animation`, `scrollcraft`, `frontend-design`, `design-taste-frontend`, `accessibility`, `performance`, `web-perf`, `visual-qa`, `award-critique`, `browser-testing-with-devtools`
 
 ### product-ui
 
@@ -98,7 +98,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 
 ### web-design
 
-`web-design-os`, `experience-architect`, `frontend-design`, `frontend-ui-engineering`, `design-taste-frontend`, `accessibility`, `visual-qa`, `creative-tech-selection`, `cinematic-storytelling`, `award-critique`, `ai-asset-pipeline`, `3d-web-experience`, `generative-interaction`, `gsap-framer-scroll-animation`, `emil-design-eng`, `impeccable`, `shadcn`, `performance`, `performance-optimization`, `web-perf`, `core-web-vitals`, `seo`, `web-quality-audit`, `browser-testing-with-devtools`, `best-practices`
+`web-design-os`, `experience-architect`, `frontend-design`, `frontend-ui-engineering`, `design-taste-frontend`, `accessibility`, `visual-qa`, `creative-tech-selection`, `cinematic-storytelling`, `award-critique`, `ai-asset-pipeline`, `3d-web-experience`, `generative-interaction`, `gsap-framer-scroll-animation`, `scrollcraft`, `emil-design-eng`, `impeccable`, `shadcn`, `performance`, `performance-optimization`, `web-perf`, `core-web-vitals`, `seo`, `web-quality-audit`, `browser-testing-with-devtools`, `best-practices`
 
 ## Full Registry
 
@@ -354,7 +354,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 | programmatic-seo | `programmatic-seo` | - | When the user wants to create SEO-driven pages at scale using templates and data. Also use when the user mentions "progr... |
 | site-architecture | `site-architecture` | - | When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure, or internal ... |
 
-### Specialty / Meta / Productivity (15)
+### Specialty / Meta / Productivity (16)
 
 | Skill | Slug | Ver | Description |
 |-------|------|-----|-------------|
@@ -373,6 +373,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 | plan-my-day | `plan-my-day` | 2.0.0 | Generate an energy-optimized, time-blocked daily plan based on circadian rhythm research and GTD principles |
 | meeting-prep-cc | `meeting-prep` | - | Generate a pre-meeting prep brief in Claude Code. Researches participants, pulls vault context, builds agenda, surfaces ... |
 | youtube-summarizer | `youtube-summarizer` | 2.0.0 | Automatically fetch YouTube video transcripts, generate structured summaries, and send full transcripts to messaging pla... |
+| scrollcraft | `scrollcraft` | - |  |
 
 ## Invocation Reference
 
@@ -399,4 +400,4 @@ python scripts/skill-router.py --all --json
 ```
 
 ---
-*Auto-generated 2026-08-15T00:29:37Z from 217 skills across 11 categories.*
+*Auto-generated 2026-08-28T05:26:01Z from 218 skills across 11 categories.*

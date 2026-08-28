@@ -68,6 +68,7 @@ Both systems have their own "check skills first" meta-rule and neither reference
 | `3d-web-experience` | Guides opt-in CSS 3D, Canvas, Three.js, R3F, GLB/GLTF, and shader work with device adaptation, scene budgets, and semantic fallbacks. |
 | `generative-interaction` | Designs seeded Canvas, particles, pointer, physics, and audio-reactive effects with deterministic testing, equivalent controls, and reduced-motion support. |
 | `award-critique` | Scores craft, originality, usability, motion, typography, content, performance, accessibility, maintainability, and technical innovation, then drives a fix-and-rescore loop. |
+| `scrollcraft` | Builds a full scroll-driven landing page end to end: interviews the user, picks one of eight mutually exclusive page grammars plus a required one-off "signature move," generates or ingests photoreal assets, writes the page on a token-driven typography/spacing/color/depth floor, then verifies its own output with a headless-browser scroll walk (dead-scroll detection, per-line composited contrast, stuck-video-frame detection). Source: [`nateherkai/scroll-craft`](https://github.com/nateherkai/scroll-craft), MIT. Ships as a Claude Code plugin upstream; installed here as a plain `SKILL.md` skill (`skills/scrollcraft/`) so it works the same across Claude Code, Codex CLI, and OpenCode. Needs Node.js + ffmpeg + Playwright for its scripts (`doctor.mjs`, `shoot.mjs`, `encode.sh`); run `node skills/scrollcraft/scripts/doctor.mjs` before first use. |
 
 **Web Design OS overlap resolution:** use `web-design-os` for a broad site request; use the narrowest focused skill for a specific phase. Keep existing `frontend-design`, `frontend-ui-engineering`, `accessibility`, `performance`, `seo`, `web-quality-audit`, `impeccable`, `taste-skill`, `gsap-framer-scroll-animation`, and browser testing as the foundation. Use 3D, generative, audio, smooth scrolling, and AI media only when the design brief and budget justify them.
 
@@ -98,6 +99,7 @@ Both systems have their own "check skills first" meta-rule and neither reference
 - `taste-skill` vs `shadcn` → not a real conflict, sequential: `taste-skill`/`frontend-design` decides *whether* shadcn/ui is the right system, then `shadcn` governs implementation once chosen.
 - `brand-guidelines` vs `frontend-design`/`taste-skill` → `brand-guidelines` should only fire when the deliverable is meant to carry **Anthropic's own** identity (an Anthropic-authored deck); for client/product work, `frontend-design`'s brief-driven palette process wins.
 - `best-practices` / `performance` / `core-web-vitals` / `accessibility` / `seo` (broad "audit my site") → not conflicting, each owns a disjoint Lighthouse category — run all applicable ones for a broad audit rather than picking one.
+- `scrollcraft` vs `cinematic-storytelling` / `gsap-framer-scroll-animation` / `web-design-os` → `scrollcraft` is a self-contained, opinionated whole-page builder (interview → grammar pick → asset generation → verification) rather than a technique reference; use it when the ask is "build me a full scroll-driven landing page," not just "add scroll-linked motion to an existing page" (that's `gsap-framer-scroll-animation`/`cinematic-storytelling`'s job). `web-design-os` may still route to it as the implementation phase for this specific request shape.
 
 ---
 
@@ -264,6 +266,7 @@ OmniRoute is not Claude Code-specific and is not a `SKILL.md` skill — it's a f
 | `find-docs` | `upstash/context7` | — | Official; actual skill name in that repo is `find-docs`, not `documentation-lookup` |
 | `gsap-framer-scroll-animation` | `github/awesome-copilot` | ~2.8K | Lower-confidence pick, kept for animation coverage |
 | `ponytail` | `dietrichgebert/ponytail` | — | "Lazy senior dev" minimalism enforcer — YAGNI ladder, 3 intensity levels |
+| `scrollcraft` | `nateherkai/scroll-craft` | — | Whole-page scroll-driven landing-page builder with a self-verifying headless-browser scroll pass; see [`docs/SCROLLCRAFT-INSTALL.md`](docs/SCROLLCRAFT-INSTALL.md) for the full install record |
 
 **External tools** — installed separately, not skill-based:
 

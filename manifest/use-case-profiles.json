@@ -5,7 +5,7 @@
     "web-design": [
       "web-design-os", "experience-architect", "frontend-design", "frontend-ui-engineering", "design-taste-frontend",
       "accessibility", "visual-qa", "creative-tech-selection", "cinematic-storytelling", "award-critique",
-      "ai-asset-pipeline", "3d-web-experience", "generative-interaction", "gsap-framer-scroll-animation",
+      "ai-asset-pipeline", "3d-web-experience", "generative-interaction", "gsap-framer-scroll-animation", "scrollcraft",
       "emil-design-eng", "impeccable", "shadcn", "performance", "performance-optimization", "web-perf",
       "core-web-vitals", "seo", "web-quality-audit", "browser-testing-with-devtools", "best-practices"
     ],
@@ -16,7 +16,7 @@
     ],
     "immersive-web": [
       "web-design-os", "experience-architect", "creative-tech-selection", "cinematic-storytelling",
-      "3d-web-experience", "generative-interaction", "ai-asset-pipeline", "gsap-framer-scroll-animation",
+      "3d-web-experience", "generative-interaction", "ai-asset-pipeline", "gsap-framer-scroll-animation", "scrollcraft",
       "frontend-design", "design-taste-frontend", "accessibility", "performance", "web-perf", "visual-qa",
       "award-critique", "browser-testing-with-devtools"
     ],
