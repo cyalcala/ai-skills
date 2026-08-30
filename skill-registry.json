@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated": "2026-08-15T00:30:25Z",
-    "skill_count": 217,
+    "generated": "2026-08-30T05:09:01Z",
+    "skill_count": 218,
     "category_count": 11,
     "profile_count": 9,
     "regenerate": "python scripts/generate-skill-registry.py"
@@ -32,7 +32,8 @@
         "caveman",
         "go-mode",
         "vibe-coding",
-        "writing-skills"
+        "writing-skills",
+        "agent-governance-kernel"
       ]
     },
     "design": {
@@ -390,6 +391,7 @@
       "ci-cd-and-automation"
     ],
     "agent-and-automation": [
+      "agent-governance-kernel",
       "agents-sdk",
       "claude-code-setup",
       "using-agent-skills",
@@ -481,6 +483,14 @@
       "description": "When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn, Twitter/X, or other ad platforms. Also use when the user mentions 'PPC,' 'paid media,' 'ROAS,' 'CPA,' 'ad campaign,' 'retargeting,' 'audience targeting,' 'Google Ads,' 'Facebook ads,' 'LinkedIn ads,' 'ad budget,' 'cost per click,' 'ad spend,' 'should I run ads,' 'ABM,' 'account-based marketing,' 'B2B ads,' 'lead quality,' 'negative keywords,' 'Performance Max,' 'thought leader ads,' or 'when should I kill an ad.' Use this for campaign strategy, audience targeting, bidding, and optimization. For bulk ad creative generation and iteration, see ad-creative. For landing page optimization, see cro.",
       "category": "marketing",
       "invoke": "/ads"
+    },
+    "agent-governance-kernel": {
+      "name": "agent-governance-kernel",
+      "dir": "agent-governance-kernel",
+      "version": null,
+      "description": "Portable governance protocol for autonomous work — verify current reality, resolve authority, bound one unit of work, route to existing lifecycle/specialist skills, require evidence proportional to risk, and end with an explicit KEEP/REVISE/REVERT/PAUSE decision. Use when entering an unfamiliar or previously-worked repository, when a task is large or vague (\"improve the whole repo\"), when resuming after a context reset or a different agent's session, before trusting a prior completion claim, or when two sources of truth disagree. Not a lifecycle router — pairs with using-agent-skills for workflow selection.",
+      "category": "process",
+      "invoke": "/agent-governance-kernel"
     },
     "agent-skill-builder": {
       "name": "agent-skill-builder",
