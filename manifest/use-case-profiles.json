@@ -35,7 +35,7 @@
       "api-and-interface-design", "ci-cd-and-automation"
     ],
     "agent-and-automation": [
-      "agents-sdk", "claude-code-setup", "using-agent-skills", "using-superpowers", "subagent-driven-development",
+      "agent-governance-kernel", "agents-sdk", "claude-code-setup", "using-agent-skills", "using-superpowers", "subagent-driven-development",
       "dispatching-parallel-agents", "task-observer", "context-engineering", "llm-council", "graphify",
       "find-skills", "find-docs", "ci-cd-and-automation"
     ],

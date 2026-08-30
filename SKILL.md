@@ -1,22 +1,22 @@
 ---
 name: ai-skills-registry
-description: "Unified registry of 217 skills — machine-readable index with routing, categories, use-case profiles, and invocation reference. Auto-generated from skills/*/SKILL.md. Re-run: python scripts/generate-skill-registry.py"
+description: "Unified registry of 218 skills — machine-readable index with routing, categories, use-case profiles, and invocation reference. Auto-generated from skills/*/SKILL.md. Re-run: python scripts/generate-skill-registry.py"
 metadata:
   version: 1.0.0
-  generated: 2026-08-15T00:29:37Z
-  skill_count: 217
+  generated: 2026-08-30T05:09:01Z
+  skill_count: 218
   category_count: 11
   profile_count: 9
 ---
 
-# AI Skills Registry (217 skills)
+# AI Skills Registry (218 skills)
 
 Machine-readable, agent-invokable, always regenerable.
 
 ```
 Regenerate:  python scripts/generate-skill-registry.py
 JSON export: python scripts/generate-skill-registry.py --json
-Last built:  2026-08-15T00:29:37Z
+Last built:  2026-08-30T05:09:01Z
 ```
 
 ## Quick Route
@@ -66,7 +66,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 
 ### agent-and-automation
 
-`agents-sdk`, `claude-code-setup`, `using-agent-skills`, `using-superpowers`, `subagent-driven-development`, `dispatching-parallel-agents`, `task-observer`, `context-engineering`, `llm-council`, `graphify`, `find-skills`, `find-docs`, `ci-cd-and-automation`
+`agent-governance-kernel`, `agents-sdk`, `claude-code-setup`, `using-agent-skills`, `using-superpowers`, `subagent-driven-development`, `dispatching-parallel-agents`, `task-observer`, `context-engineering`, `llm-council`, `graphify`, `find-skills`, `find-docs`, `ci-cd-and-automation`
 
 ### architecture-and-diagrams
 
@@ -102,7 +102,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 
 ## Full Registry
 
-### Process / Methodology (23)
+### Process / Methodology (24)
 
 | Skill | Slug | Ver | Description |
 |-------|------|-----|-------------|
@@ -129,6 +129,7 @@ Curated starting routes. Setup installs every skill; profiles focus the router.
 | go-mode | `go-mode` | 2.0.0 | Autonomous goal execution — give a goal, get a plan, confirm, execute, report. You steer, Claude drives. |
 | vibe-coding | `vibe-coding` | 1.0.0 | Guides beginner-to-intermediate developers through web development, Claude Code skills creation, and AI-assisted coding ... |
 | writing-skills | `writing-skills` | - | Use when creating new skills, editing existing skills, or verifying skills work before deployment |
+| agent-governance-kernel | `agent-governance-kernel` | - | Portable governance protocol for autonomous work — verify current reality, resolve authority, bound one unit of work, ro... |
 
 ### Design / Frontend / UI (23)
 
@@ -399,4 +400,4 @@ python scripts/skill-router.py --all --json
 ```
 
 ---
-*Auto-generated 2026-08-15T00:29:37Z from 217 skills across 11 categories.*
+*Auto-generated 2026-08-30T05:09:01Z from 218 skills across 11 categories.*

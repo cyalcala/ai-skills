@@ -38,6 +38,7 @@ CATEGORIES = {
             "planning-with-files", "context-engineering", "source-driven-development",
             "find-skills", "ponytail", "karpathy-skills", "caveman", "go-mode",
             "vibe-coding", "writing-skills", "interview-me",
+            "agent-governance-kernel",
         ],
     },
     "design": {
