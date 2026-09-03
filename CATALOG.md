@@ -6,38 +6,16 @@ This file is the bridge between the repo's ambition and its day-to-day usability
 
 This file exists because a personal skill set this size inevitably grows overlapping triggers. The notes below were produced by reading every `SKILL.md` in full and cross-checking trigger language across each category cluster. Run `python scripts/skill-router.py --list` for the current count and `manifest/use-case-profiles.json` for curated starting points.
 
-The rule behind every "Overlap resolutions" note below: skills sharing a request should **compose** — one clear owner plus any others contributing their own distinct slice — never silently fight for the same trigger. See [README.md's "Optional: AGK governance layer"](README.md#optional-agk-governance-layer) for the same principle applied one layer up, across pinned external *sources* (AGK's `docs/SKILLS_INTEGRATION.md` "Discoverability and composability"), and for [`ComposioHQ/awesome-claude-skills`](https://github.com/ComposioHQ/awesome-claude-skills) as a second discovery pool to check when nothing here fits yet.
+The rule behind every "Overlap resolutions" note below: skills sharing a request should **compose** — one clear owner plus any others contributing their own distinct slice — never silently fight for the same trigger. See [README.md's "Optional: AGK governance layer"](README.md#optional-agk-governance-layer) for the same principle applied one layer up, across pinned external *sources*.
 
-**Compiled fast path:** every rule below is also compiled into `manifest/skill-resolution-index.json` — a keyword-indexed lookup (`scripts/build_resolution_index.py` generates it from `skill-registry.json` + the hand-transcribed `manifest/skill-relations.json`). Query it directly instead of reading this whole file:
+**Compiled fast path — full reference: [`docs/SKILL-RESOLUTION-SYSTEM.md`](docs/SKILL-RESOLUTION-SYSTEM.md).** Every rule below is compiled into a keyword-indexed lookup covering this repo's 217 skills plus 314 reference-only entries from `affaan-m/ECC` and `ComposioHQ/awesome-claude-skills`, with 19 assembled multi-skill "formations" derived automatically from the `orchestrator`/`compose`/`sequential`/`run_all_applicable` edges below. Query it instead of reading this whole file:
 
 ```bash
 python scripts/resolve_skills.py "audit my site for accessibility and performance issues"
-python scripts/resolve_skills.py --benchmark 500 "diagram our AWS architecture"   # timing proof
+python scripts/resolve_skills.py --benchmark 1000 "diagram our AWS architecture"   # timing proof
 ```
 
-Measured on this machine (`--benchmark 1000`, median of 1000 runs, one-time index load excluded): **~200–250 microseconds per query across 531 entries and 19 formations** — genuinely sub-millisecond, by roughly 4–5x headroom, not just "fast." That's the lookup only: matching free text against every entry's name/description and returning the cataloged composability notes for whatever matches. It is not, and can't be, how long it takes to actually *read and apply* the matched skill — that step still needs a model reading natural language, which doesn't run in microseconds. Compression and speed apply to *discovery*; judgment still applies to *use*. Regenerate the compiled index after adding a skill or editing `manifest/skill-relations.json`.
-
-**Formations — an assembled shape, not a list of picks.** `scripts/build_resolution_index.py` derives 19 formations directly from `skill-relations.json`'s `orchestrator`/`compose`/`sequential`/`run_all_applicable` edges (not a separate hand-written file — one source of truth, zero drift risk). Those relation types genuinely mean "use several of these together"; the other relation types (`disambiguate_by_*`, `default_over`, `authoritative_over`, `opt_in_only`) mean "pick one," and stay attached to individual skill results instead of becoming a formation. A query resolves to a single object with explicit member roles (`lead`/`routed_pool` for an orchestrator, `parallel` for a run-all group, `step_N` for a sequence, `compose_peer` for a peer split) instead of N separate cards you have to cross-reference by hand:
-
-```
-FORMATION [run_all_applicable] run_all_applicable-1  (score 4)
-  Not conflicting for a broad 'audit my site' ask -- each owns a disjoint Lighthouse category.
-    - best-practices  [parallel]
-    - performance  [parallel]
-    - core-web-vitals  [parallel]
-    - accessibility  [parallel]
-    - seo  [parallel]
-  cross-cutting modifiers available: ponytail
-```
-
-`--no-formations` skips this and shows only individual candidates (the pre-formation behavior); `--top-formations N` controls how many formation matches are shown (default 2).
-
-**Two trust tiers, mixed in every search result and labeled apart:**
-
-- **Tier 1 — reference (314 entries, wide, safe, read-only):** `manifest/reference-skills.json` holds name + one-line description (never full skill bodies) for `affaan-m/ECC`'s other 285 skills and `ComposioHQ/awesome-claude-skills`'s ~28 hand-curated skills, extracted from local clones by `scripts/fetch_reference_catalog.py`. **832 of ComposioHQ's skills are auto-generated per-third-party-app "connect via Composio MCP Gateway" automations** (one each for Slack, Adobe, Ahrefs, and hundreds more) — these are aggregated into a *single* reference entry (`acs-composio-app-automations`) instead of indexed individually, both because 832 near-identical entries would drown out real search relevance and because each one is a live credential/action-granting integration, not passive reference content, and none are eligible for use until reviewed one at a time. Every Tier 1 result prints `REFERENCE ONLY -- NOT installed, NOT invocable`.
-- **Tier 2 — installed (217 entries, narrow, formation-eligible):** this repo's own skills, everything above. Directly usable now. `python scripts/resolve_skills.py --installed-only "<situation>"` restricts a search to just this tier.
-
-A Tier 1 candidate becomes Tier 2 the same way `ECC`'s security-scan checklist already did — individually inspected, hash-pinned, license-checked, blocked-surfaces declared (see AGK's `ADR-0007`/`ADR-0008`) — never by bulk promotion.
+Measured: **~200–250 microseconds per query** (median of 1000 runs, index load excluded) — that's the lookup only, not the time to actually read and apply whatever it finds. See the linked doc for the full formation list, the two-tier trust model (which results are directly usable vs. reference-only from an external repo), and the honestly-stated limitations.
 
 **Every skill below works unmodified in Claude Code, Codex CLI, Kimi Code, and OpenCode** — `SKILL.md` is an open format ([agentskills.io](https://agentskills.io/specification)) that all four tools load the same way: skill metadata (name + description) is read at startup, and the tool decides on its own when to pull in the full skill body. `setup.sh`/`setup.ps1` installs every skill below into all four tools' skill directories in one pass. The overlap-resolution rules in this file describe trigger behavior generically — they apply regardless of which of the four tools is running the skill. The exception is the Superpowers `SessionStart` hook noted in the Process/Methodology section below, which is Claude Code-specific tooling with no cross-tool equivalent yet.
 

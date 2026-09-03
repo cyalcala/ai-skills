@@ -108,6 +108,8 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 | `.claude-plugin/` | Plugin marketplace manifest for `/plugin marketplace add` (Claude Code only) |
 | `CATALOG.md` | Full categorized index with overlap-resolution rules |
 | `docs/WEB-DESIGN-OS.md` | Web Design OS invocation, use-case routing, and source-boundary notes |
+| `docs/SKILL-RESOLUTION-SYSTEM.md` | Compiled sub-millisecond skill lookup: two-tier trust model, all 19 assembled formations, usage, measured performance, limitations |
+| `scripts/resolve_skills.py` | Queries the compiled index directly (`python scripts/resolve_skills.py "<situation>"`) instead of reading `CATALOG.md` |
 | `scripts/skill-router.py` | Lists profiles or prints every matching skill and invocation token |
 | `scripts/validate-design-os.py` | Validates skill frontmatter, profiles, manifests, and stale counts |
 | `scripts/update-registry-skills.py` | Checks/applies registry-backed updates with dirty-worktree protection and local backups |
@@ -118,7 +120,7 @@ Installs skills to Claude Code only — no other tools, no external tools, no co
 
 ## How the skill set is organized
 
-See [`CATALOG.md`](CATALOG.md) for the full categorized index with overlap-resolution rules for every pair of skills whose triggers could collide.
+See [`CATALOG.md`](CATALOG.md) for the full categorized index with overlap-resolution rules for every pair of skills whose triggers could collide, or [`docs/SKILL-RESOLUTION-SYSTEM.md`](docs/SKILL-RESOLUTION-SYSTEM.md) to query it directly: `python scripts/resolve_skills.py "<situation>"` resolves in ~200 microseconds against 531 skills (this repo's 217 plus 314 reference-only entries from `affaan-m/ECC` and `ComposioHQ/awesome-claude-skills`) and returns assembled multi-skill "formations" where several skills are meant to work together.
 
 - **Process / methodology** — Superpowers family (brainstorming, systematic-debugging, writing-plans, executing-plans, TDD, etc.) + ponytail minimalism enforcer
 - **Design / frontend / UI** — Web Design OS bundle plus frontend-design, brand-guidelines, shadcn, frontend-ui-engineering, impeccable, taste-skill, emil-design-eng, gsap-framer-scroll-animation, performance, accessibility, SEO
