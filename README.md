@@ -160,6 +160,14 @@ Invoke `/web-design-os` in Claude Code or `$web-design-os` in Codex. It coordina
 
 External tools (codeburn, claude-mem, headroom) are Claude Code-specific — they don't have Codex/Kimi/OpenCode equivalents.
 
+## Optional: AGK governance layer
+
+[AGK (Agent Governance Kernel)](https://github.com/cyalcala/agent-governance-kernel) is a separate repository-contract project that some sessions may operate under. It pins this repository as a read-only **companion capability provider** — see its [`providers/ai-skills.lock.json`](https://github.com/cyalcala/agent-governance-kernel/blob/main/providers/ai-skills.lock.json) and [`docs/SKILLS_INTEGRATION.md`](https://github.com/cyalcala/agent-governance-kernel/blob/main/docs/SKILLS_INTEGRATION.md) for the exact contract, hashed file list, and boundaries.
+
+That relationship is one-directional and inert from this side: AGK reads specific, individually-hashed files from a pinned commit here; nothing in this repository runs AGK's scripts, reads its state, or changes behavior based on AGK's presence. This repo's own default routing stays exactly what [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md) say (addyosmani/agent-skills as the focal lifecycle system). AGK is only relevant if you are explicitly working inside an AGK-governed session, in which case AGK's own `AGENTS.md`/`CONSTITUTION.md` take precedence for that session and this repo is one of several pinned, narrowly-scoped inputs it may read — never the other way around.
+
+AGK also independently pins one file from `affaan-m/ECC` (`skills/security-scan/SKILL.md`, the AgentShield configuration-security checklist) as its first "specialist capability" source. That's the same upstream file `skills/ecc-security-scan/SKILL.md` below was adapted from — see that skill for the ai-skills-side integration.
+
 ## Optional: OmniRoute AI gateway (`--with-omniroute`)
 
 > Real-world install notes, troubleshooting, and model-reliability findings from actually running this: [OMNIROUTE.md](OMNIROUTE.md).

@@ -123,3 +123,7 @@ Creates secure `settings.json`, `CLAUDE.md`, and `mcp.json` scaffold.
     min-severity: 'medium'
     fail-on-findings: true
 ```
+
+## Provenance
+
+Adapted from ECC's `skills/security-scan/SKILL.md` (source: `affaan-m/ECC`). [AGK](https://github.com/cyalcala/agent-governance-kernel) independently pins that same upstream file, by raw-byte hash at release `v2.2.0`, as its first "specialist capability" guidance source — see [`providers/guidance-sources.lock.json`](https://github.com/cyalcala/agent-governance-kernel/blob/main/providers/guidance-sources.lock.json) and [ADR-0007](https://github.com/cyalcala/agent-governance-kernel/blob/main/decisions/ADR-0007-first-pinned-specialist-capability.md) there. This skill is a paraphrased adaptation, not the pinned bytes; treat AGK's lock as the provenance record of record if the two ever diverge.
