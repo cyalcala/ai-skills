@@ -8,6 +8,15 @@ This file exists because a personal skill set this size inevitably grows overlap
 
 The rule behind every "Overlap resolutions" note below: skills sharing a request should **compose** — one clear owner plus any others contributing their own distinct slice — never silently fight for the same trigger. See [README.md's "Optional: AGK governance layer"](README.md#optional-agk-governance-layer) for the same principle applied one layer up, across pinned external *sources* (AGK's `docs/SKILLS_INTEGRATION.md` "Discoverability and composability"), and for [`ComposioHQ/awesome-claude-skills`](https://github.com/ComposioHQ/awesome-claude-skills) as a second discovery pool to check when nothing here fits yet.
 
+**Compiled fast path:** every rule below is also compiled into `manifest/skill-resolution-index.json` — a keyword-indexed lookup (`scripts/build_resolution_index.py` generates it from `skill-registry.json` + the hand-transcribed `manifest/skill-relations.json`). Query it directly instead of reading this whole file:
+
+```bash
+python scripts/resolve_skills.py "audit my site for accessibility and performance issues"
+python scripts/resolve_skills.py --benchmark 500 "diagram our AWS architecture"   # timing proof
+```
+
+Measured on this machine (`--benchmark 500`, median of 500 runs, one-time index load excluded): **52–82 microseconds per query** — genuinely sub-millisecond, by roughly 10–20x headroom, not just "fast." That's the lookup only: matching free text against 217 skills' names/descriptions and returning the cataloged composability notes for whatever matches. It is not, and can't be, how long it takes to actually *read and apply* the matched skill — that step still needs a model reading natural language, which doesn't run in microseconds. Compression and speed apply to *discovery*; judgment still applies to *use*. Regenerate the compiled index after adding a skill or editing `manifest/skill-relations.json`.
+
 **Every skill below works unmodified in Claude Code, Codex CLI, Kimi Code, and OpenCode** — `SKILL.md` is an open format ([agentskills.io](https://agentskills.io/specification)) that all four tools load the same way: skill metadata (name + description) is read at startup, and the tool decides on its own when to pull in the full skill body. `setup.sh`/`setup.ps1` installs every skill below into all four tools' skill directories in one pass. The overlap-resolution rules in this file describe trigger behavior generically — they apply regardless of which of the four tools is running the skill. The exception is the Superpowers `SessionStart` hook noted in the Process/Methodology section below, which is Claude Code-specific tooling with no cross-tool equivalent yet.
 
 ---

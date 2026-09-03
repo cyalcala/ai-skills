@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "source": "Hand-transcribed from CATALOG.md's per-cluster \"Overlap resolutions\" notes, which were themselves produced by reading every SKILL.md in full and cross-checking trigger language. This file mirrors that same manual judgment in machine-readable form for scripts/resolve_skills.py -- it is not auto-parsed from CATALOG.md and does not replace it as the narrative source of truth.",
+  "generated_by_hand_on": "2026-09-03",
+  "regenerate_note": "Edit this file (or CATALOG.md, then port the change here) and re-run scripts/build_resolution_index.py. Nothing here is inferred automatically -- an edge only exists if CATALOG.md documents it in prose.",
+  "cross_cutting_modifiers": [
+    {
+      "skill": "ponytail",
+      "note": "Applies its minimalism ladder within whatever process/implementation skill is running -- e.g. brainstorming still happens, but every proposal is evaluated through the 'does this need to exist?' lens. Never a replacement for the skill it modifies."
+    }
+  ],
+  "clusters": [
+    {
+      "id": "process-methodology",
+      "label": "Process / Methodology",
+      "members": ["using-superpowers", "brainstorming", "writing-plans", "subagent-driven-development", "executing-plans", "dispatching-parallel-agents", "finishing-a-development-branch", "verification-before-completion", "test-driven-development", "incremental-implementation", "writing-skills", "using-agent-skills", "idea-refine", "spec-driven-development", "planning-and-task-breakdown", "source-driven-development", "context-engineering", "find-skills", "ponytail"]
+    },
+    {
+      "id": "design-frontend",
+      "label": "Design / Frontend / UI / Performance / SEO",
+      "members": ["web-design-os", "experience-architect", "visual-qa", "creative-tech-selection", "cinematic-storytelling", "ai-asset-pipeline", "3d-web-experience", "generative-interaction", "award-critique", "frontend-design", "brand-guidelines", "shadcn", "frontend-ui-engineering", "impeccable", "taste-skill", "emil-design-eng", "gsap-framer-scroll-animation", "best-practices", "core-web-vitals", "performance", "performance-optimization", "web-perf", "accessibility", "seo"]
+    },
+    {
+      "id": "diagrams",
+      "label": "Diagrams / Visual Modeling",
+      "members": ["excalidraw-diagram-generator", "uml", "archimate", "architecture", "bpmn", "canvas", "cloud", "data-analytics", "graphviz", "infocard", "infographic", "iot", "mindmap", "network", "security", "vega", "mviz"]
+    },
+    {
+      "id": "quality",
+      "label": "Quality / Debugging / Review / Docs",
+      "members": ["systematic-debugging", "debugging-and-error-recovery", "triage", "code-review-and-quality", "requesting-code-review", "receiving-code-review", "code-simplification", "security-and-hardening", "deprecation-and-migration", "documentation-and-adrs", "api-and-interface-design", "analyze-github-action-logs", "browser-testing-with-devtools", "web-quality-audit", "task-observer"]
+    },
+    {
+      "id": "platform",
+      "label": "Platform / Infra / DevOps",
+      "members": ["cloudflare", "agents-sdk", "durable-objects", "sandbox-sdk", "cloudflare-email-service", "workers-best-practices", "wrangler", "supabase", "supabase-postgres-best-practices", "ci-cd-and-automation", "shipping-and-launch", "astro-developer", "astro-pr-writer", "git-workflow-and-versioning", "using-git-worktrees", "find-docs"]
+    },
+    {
+      "id": "specialty",
+      "label": "Specialty / Misc",
+      "members": ["darwin-skill", "graphify", "humanizer", "heygen-avatar", "heygen-video", "heygen-translate", "llm-council"]
+    }
+  ],
+  "edges": [
+    { "members": ["using-superpowers", "using-agent-skills"], "relation": "default_over", "note": "System A (using-superpowers) wins by default -- it's hooked into the SessionStart hook. System B (using-agent-skills) is dead weight unless deliberately invoked." },
+    { "members": ["brainstorming", "spec-driven-development", "idea-refine"], "relation": "disambiguate_by_phrasing", "note": "Explicit 'ideate'/'refine idea' phrasing -> idea-refine. Any other new-feature request -> brainstorming (System A default). spec-driven-development only if deliberately using System B." },
+    { "members": ["writing-plans", "planning-and-task-breakdown", "spec-driven-development"], "relation": "default_over", "note": "writing-plans wins in the default (System A) flow. planning-and-task-breakdown only standalone, outside that pipeline." },
+    { "members": ["executing-plans", "subagent-driven-development"], "relation": "disambiguate_by_context", "note": "Same session with subagents available -> subagent-driven-development. Fresh/separate session -> executing-plans." },
+    { "members": ["dispatching-parallel-agents", "subagent-driven-development"], "relation": "disambiguate_by_purpose", "note": "subagent-driven-development explicitly forbids parallel implementer dispatch. Use dispatching-parallel-agents only for independent investigation (e.g. unrelated failing tests), never for executing a written plan's tasks." },
+
+    { "members": ["web-design-os", "frontend-design", "frontend-ui-engineering", "accessibility", "performance", "seo", "web-quality-audit", "impeccable", "taste-skill", "gsap-framer-scroll-animation"], "relation": "orchestrator", "note": "web-design-os for a broad site request; the narrowest focused skill for a specific phase. Use 3D/generative/audio/smooth-scrolling/AI-media additions only when the brief and budget justify them." },
+    { "members": ["frontend-design", "taste-skill", "frontend-ui-engineering"], "relation": "compose", "note": "Inside taste-skill's scope (landing pages/portfolios/redesigns): taste-skill's hard bans are the constraint floor, frontend-design supplies creative direction within them, frontend-ui-engineering governs component architecture/accessibility. Outside that scope (dashboards/product UI): just frontend-design + frontend-ui-engineering." },
+    { "members": ["impeccable", "frontend-design", "taste-skill", "frontend-ui-engineering", "accessibility", "performance", "seo"], "relation": "opt_in_only", "note": "impeccable's trigger list is a near-superset of the others in this cluster. Treat it as opt-in only (explicit /impeccable or its command vocabulary); otherwise use the narrower skills directly." },
+    { "members": ["emil-design-eng", "gsap-framer-scroll-animation", "taste-skill"], "relation": "sequential", "note": "Complementary in sequence for animation requests: emil-design-eng decides whether/why/how-fast (wins on conflict), gsap-framer-scroll-animation supplies the scroll-linked implementation, taste-skill's motion dial only sets intensity within a landing-page build." },
+    { "members": ["web-perf", "performance-optimization", "core-web-vitals", "performance"], "relation": "disambiguate_by_context", "note": "web-perf when a live page + DevTools MCP is available and the ask is to execute an audit. performance-optimization for the cross-stack process when backend is involved or tooling is unclear. core-web-vitals/performance are reference material pulled into that process's fix step, not independent entry points." },
+    { "members": ["accessibility", "frontend-ui-engineering", "impeccable"], "relation": "authoritative_over", "note": "accessibility is authoritative for any real audit (only it covers WCAG 2.2's newer criteria). frontend-ui-engineering's checklist is just the inline baseline while building. impeccable's audit command should still draw from accessibility." },
+    { "members": ["taste-skill", "shadcn"], "relation": "sequential", "note": "Not a real conflict: taste-skill/frontend-design decides whether shadcn/ui is the right system, then shadcn governs implementation once chosen." },
+    { "members": ["brand-guidelines", "frontend-design", "taste-skill"], "relation": "disambiguate_by_context", "note": "brand-guidelines should only fire when the deliverable is meant to carry Anthropic's own identity (an Anthropic-authored deck). For client/product work, frontend-design's brief-driven palette process wins." },
+    { "members": ["best-practices", "performance", "core-web-vitals", "accessibility", "seo"], "relation": "run_all_applicable", "note": "Not conflicting for a broad 'audit my site' ask -- each owns a disjoint Lighthouse category. Run all applicable ones rather than picking one." },
+
+    { "members": ["cloud", "architecture", "excalidraw-diagram-generator"], "relation": "disambiguate_by_context", "note": "cloud when specific provider services are named; architecture for a generic layered overview embedded in Markdown; excalidraw-diagram-generator only if an editable standalone file is wanted." },
+    { "members": ["cloud", "network"], "relation": "disambiguate_by_context", "note": "network when routers/switches/firewalls dominate; cloud when managed services dominate." },
+    { "members": ["cloud", "iot"], "relation": "disambiguate_by_context", "note": "iot when devices/sensors/edge gateways are the focal subject." },
+    { "members": ["cloud", "data-analytics"], "relation": "disambiguate_by_context", "note": "data-analytics when framed as a data pipeline (source -> ingest -> transform -> store)." },
+    { "members": ["cloud", "security"], "relation": "disambiguate_by_context", "note": "security when identity/encryption/compliance is the subject." },
+    { "members": ["network", "security"], "relation": "disambiguate_by_context", "note": "network for on-prem/Cisco appliances; security for cloud-native AWS security services." },
+    { "members": ["archimate", "bpmn"], "relation": "disambiguate_by_context", "note": "bpmn for standalone workflow diagrams; archimate when tied to application/technology layers." },
+    { "members": ["archimate", "architecture"], "relation": "disambiguate_by_context", "note": "archimate for formal TOGAF notation; architecture for an informal visual overview." },
+    { "members": ["bpmn", "uml"], "relation": "disambiguate_by_context", "note": "For Activity diagrams: bpmn when swimlanes/gateways/cross-system messaging are needed; uml for simple control-flow." },
+    { "members": ["mindmap", "excalidraw-diagram-generator", "canvas"], "relation": "default_over", "note": "For mind maps: mindmap by default (PlantUML, embedded); excalidraw-diagram-generator for an editable standalone file; canvas for Obsidian Canvas with manual placement." },
+    { "members": ["mviz", "vega", "infographic"], "relation": "disambiguate_by_context", "note": "For plain chart requests: mviz in claude.ai chat context; vega for a precise data-bound statistical chart in a Markdown doc; infographic for a decorated/templated visual." },
+    { "members": ["graphviz", "uml"], "relation": "disambiguate_by_context", "note": "graphviz for freeform dependency graphs; uml when formal UML semantics are wanted." },
+    { "members": ["canvas", "excalidraw-diagram-generator"], "relation": "disambiguate_by_destination", "note": "Pick by destination tool (Obsidian vs Excalidraw app), not content." },
+    { "members": ["infocard", "infographic"], "relation": "disambiguate_by_context", "note": "infocard for a narrative/editorial card; infographic for structured data through its template DSL." },
+    { "members": ["uml", "excalidraw-diagram-generator"], "relation": "disambiguate_by_context", "note": "For sequence/class diagrams: uml for PlantUML text rendering; excalidraw-diagram-generator for an editable visual file." },
+
+    { "members": ["systematic-debugging", "debugging-and-error-recovery"], "relation": "authoritative_over", "note": "systematic-debugging is the primary gate (no fix before Phase 1, 3-strikes rule) as the stricter superset; use debugging-and-error-recovery's error-specific trees as supplementary reference within that process." },
+    { "members": ["triage", "systematic-debugging", "debugging-and-error-recovery"], "relation": "disambiguate_by_invocation", "note": "triage wins only when explicitly invoked by name/issue number; otherwise fall back to systematic-debugging/debugging-and-error-recovery." },
+    { "members": ["code-review-and-quality", "requesting-code-review"], "relation": "compose", "note": "Complementary: requesting-code-review decides the delegation mechanism, code-review-and-quality supplies the actual rubric." },
+    { "members": ["code-review-and-quality", "code-simplification"], "relation": "sequential", "note": "Review only flags complexity issues; code-simplification is the separate follow-up action that performs the refactor." },
+    { "members": ["web-quality-audit", "browser-testing-with-devtools"], "relation": "compose", "note": "web-quality-audit structures/reports findings; browser-testing-with-devtools gathers the live runtime evidence backing them." },
+    { "members": ["api-and-interface-design", "documentation-and-adrs"], "relation": "sequential", "note": "Design the interface first, then record the decision via ADR." },
+    { "members": ["systematic-debugging", "debugging-and-error-recovery", "browser-testing-with-devtools"], "relation": "compose", "note": "For browser UI bugs: the debugging skill supplies process/phase gates, DevTools supplies the concrete tooling for the Localize/Inspect step." },
+    { "members": ["code-review-and-quality", "security-and-hardening"], "relation": "authoritative_over", "note": "Already self-resolved in the skill text -- the review checklist is the gate, security-and-hardening is the authoritative depth reference." },
+
+    { "members": ["cloudflare", "agents-sdk", "durable-objects", "sandbox-sdk", "cloudflare-email-service", "workers-best-practices", "wrangler", "supabase"], "relation": "orchestrator", "note": "cloudflare is the front door only; once it names a product, hand off to that product's dedicated skill." },
+    { "members": ["agents-sdk", "durable-objects"], "relation": "disambiguate_by_context", "note": "The Agent class is a Durable Object under the hood. Use agents-sdk when Agents SDK/MCP/chat agents are named; durable-objects for raw DO coordination with no Agents SDK involved." },
+    { "members": ["agents-sdk", "cloudflare-email-service"], "relation": "compose", "note": "Complementary -- email service owns send/receive mechanics, agents-sdk owns only the Agent-class hook points." },
+    { "members": ["agents-sdk", "sandbox-sdk"], "relation": "compose", "note": "Complementary, use together -- one governs orchestration, the other the sandboxed execution it calls into." },
+    { "members": ["workers-best-practices", "wrangler", "durable-objects"], "relation": "compose", "note": "Split by concern: the product skill owns binding/migration shape, wrangler owns cross-cutting CLI mechanics." },
+    { "members": ["supabase", "supabase-postgres-best-practices"], "relation": "sequential", "note": "Apply in sequence: supabase for workflow/product-wide traps, then supabase-postgres-best-practices for deep SQL/schema detail." },
+    { "members": ["ci-cd-and-automation", "shipping-and-launch"], "relation": "sequential", "note": "Apply both in sequence for a real launch: ci-cd-and-automation owns pipeline mechanics, shipping-and-launch owns launch-readiness process." },
+    { "members": ["ci-cd-and-automation", "wrangler"], "relation": "compose", "note": "Use wrangler for the exact deploy commands inside pipeline steps defined by ci-cd-and-automation." },
+    { "members": ["git-workflow-and-versioning", "using-git-worktrees"], "relation": "authoritative_over", "note": "using-git-worktrees's protocol always wins for actually creating a worktree; the raw git worktree add snippet in git-workflow-and-versioning is illustrative only, don't execute it directly." },
+    { "members": ["git-workflow-and-versioning", "astro-pr-writer"], "relation": "compose", "note": "Not a real conflict -- commit-message convention and PR-title convention govern different artifacts, both hold simultaneously." },
+    { "members": ["find-docs", "cloudflare", "supabase"], "relation": "disambiguate_by_coverage", "note": "For products with a dedicated skill in this cluster, that skill's own retrieval source wins; use find-docs/Context7 only for libraries with no dedicated skill here." },
+
+    { "members": ["heygen-avatar", "heygen-video"], "relation": "compose", "note": "Complementary by design -- heygen-video auto-invokes heygen-avatar when no identity file exists yet, so both apply in sequence." },
+    { "members": ["heygen-video", "heygen-translate"], "relation": "disambiguate_by_context", "note": "Deciding signal is whether a source video already exists: existing video to localize -> heygen-translate; no video yet -> heygen-video with a script in the target language." }
+  ],
+  "uncataloged_note": "Skills added after CATALOG.md's audit (e.g. karpathy-skills, caveman, go-mode, vibe-coding, planning-with-files, and the marketing/copywriting/outreach/lifecycle categories) have no entries here -- CATALOG.md itself hasn't audited their overlaps yet, and this file only encodes rules CATALOG.md actually states. resolve_skills.py reports these honestly as having no known relations rather than guessing."
+}

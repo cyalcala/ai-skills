@@ -1,0 +1,121 @@
+"""Fast, compiled skill lookup: matches free-text situation description
+against manifest/skill-resolution-index.json and prints candidate skills
+plus any known composability relations, ranked, without reading CATALOG.md
+or any SKILL.md.
+
+This speeds up *discovery* only -- finding which skill(s) plausibly apply
+and how they're documented to combine. It does not and cannot make the next
+step (actually reading and applying a skill's instructions) sub-millisecond;
+that step requires model reasoning, which this script has no part in.
+
+Usage:
+    python scripts/resolve_skills.py "audit my site for accessibility issues"
+    python scripts/resolve_skills.py --top 3 "diagram our AWS architecture"
+    python scripts/resolve_skills.py --benchmark 200 "fix a flaky test"
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX_PATH = ROOT / "manifest" / "skill-resolution-index.json"
+TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def tokenize(text: str) -> set[str]:
+    return {w for w in TOKEN_RE.findall(text.lower()) if len(w) >= 3}
+
+
+def load_index() -> dict:
+    return json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+
+
+def resolve(index: dict, query: str, top: int) -> list[tuple[str, float]]:
+    tokens = tokenize(query)
+    keyword_index: dict[str, list[str]] = index["keyword_index"]
+    skills: dict[str, dict] = index["skills"]
+
+    scores: dict[str, float] = {}
+    for tok in tokens:
+        for slug in keyword_index.get(tok, ()):
+            scores[slug] = scores.get(slug, 0.0) + 1.0
+
+    query_lower = query.lower()
+    for slug, rec in skills.items():
+        if slug in query_lower or rec["name"].lower() in query_lower:
+            scores[slug] = scores.get(slug, 0.0) + 5.0
+
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    return ranked[:top]
+
+
+def format_result(index: dict, slug: str, score: float) -> str:
+    rec = index["skills"][slug]
+    lines = [f"  {slug}  (score {score:g}, cluster: {rec['catalog_cluster'] or 'uncataloged'})"]
+    if rec.get("invoke"):
+        lines.append(f"    invoke: {rec['invoke']}")
+    if rec.get("description"):
+        desc = rec["description"]
+        lines.append(f"    {desc[:200]}{'...' if len(desc) > 200 else ''}")
+    if rec.get("cross_cutting"):
+        lines.append(f"    cross-cutting modifier: {rec['cross_cutting_note']}")
+    for rel in rec.get("relations", []):
+        others = ", ".join(rel["with"])
+        lines.append(f"    [{rel['relation']}] with {others}: {rel['note']}")
+    if not rec.get("relations") and not rec.get("cross_cutting"):
+        lines.append("    (no cataloged composability relation -- see CATALOG.md's uncataloged_note)")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("query", nargs="*", help="free-text description of the situation")
+    parser.add_argument("--top", type=int, default=5, help="max candidates to show (default 5)")
+    parser.add_argument("--benchmark", type=int, default=0, metavar="N", help="repeat the resolve N times and report timing stats instead of results")
+    args = parser.parse_args()
+
+    query = " ".join(args.query) if args.query else ""
+    if not query:
+        parser.error("provide a query, e.g. python scripts/resolve_skills.py \"audit my site for accessibility\"")
+
+    load_start = time.perf_counter()
+    index = load_index()
+    load_elapsed_ms = (time.perf_counter() - load_start) * 1000
+
+    if args.benchmark:
+        samples_us = []
+        for _ in range(args.benchmark):
+            t0 = time.perf_counter()
+            resolve(index, query, args.top)
+            samples_us.append((time.perf_counter() - t0) * 1_000_000)
+        print(f"index load: {load_elapsed_ms:.3f} ms (one-time, {index['skill_count']} skills, {index['keyword_count']} keywords)")
+        print(f"resolve() over {args.benchmark} runs, query={query!r}:")
+        print(f"  min:    {min(samples_us):.2f} us")
+        print(f"  median: {statistics.median(samples_us):.2f} us")
+        print(f"  mean:   {statistics.mean(samples_us):.2f} us")
+        print(f"  max:    {max(samples_us):.2f} us")
+        return 0
+
+    t0 = time.perf_counter()
+    results = resolve(index, query, args.top)
+    elapsed_us = (time.perf_counter() - t0) * 1_000_000
+
+    print(f"query: {query!r}")
+    print(f"index load: {load_elapsed_ms:.3f} ms (one-time) | resolve: {elapsed_us:.2f} us (this lookup, index already in memory)")
+    if not results:
+        print("no keyword matches -- try different phrasing, or check CATALOG.md / ComposioHQ/awesome-claude-skills directly")
+        return 0
+    print(f"top {len(results)} candidate(s):")
+    for slug, score in results:
+        print(format_result(index, slug, score))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

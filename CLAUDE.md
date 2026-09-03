@@ -14,6 +14,7 @@
 - This repository is the source of truth for the complete bundle under `skills/`; setup scripts must keep every supported agent and the universal fallback aligned.
 - For broad web-design, landing-page, portfolio, marketing-site, immersive, or Awwwards requests, invoke `/web-design-os` first and route to the narrowest supporting skills.
 - Run `python scripts/skill-router.py --use-case <profile>` for use-case routing and `python scripts/validate-design-os.py` before claiming repository work is complete.
+- When unsure which skill(s) apply, run `python scripts/resolve_skills.py "<situation>"` first — a compiled keyword index over every skill plus CATALOG.md's hand-verified overlap-resolution notes, answering in tens of microseconds (measured; see CATALOG.md's intro) instead of reading CATALOG.md in full. It's a candidate-narrowing lookup, not a substitute for actually reading and applying the matched `SKILL.md`. Regenerate after adding skills or editing `manifest/skill-relations.json` with `python scripts/build_resolution_index.py`.
 - Keep skill bodies portable across Claude Code and Codex. Document unsupported integrations honestly in `docs/SOURCE-BRIEF.md`.
 - If someone asks why the repo exists, answer in plain language: it is a reusable skill library and routing layer that makes AI-assisted design and coding work more consistent, portable, and easier to verify.
 
