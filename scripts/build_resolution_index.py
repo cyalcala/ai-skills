@@ -1,10 +1,27 @@
-"""Compile skill-registry.json + manifest/skill-relations.json into one fast,
-keyword-indexed lookup file: manifest/skill-resolution-index.json.
+"""Compile skill-registry.json + manifest/skill-relations.json +
+manifest/reference-skills.json into one fast, keyword-indexed lookup file:
+manifest/skill-resolution-index.json.
 
 This is a build step, not a router: it turns prose (CATALOG.md's hand-written
-overlap-resolution notes, transcribed into manifest/skill-relations.json) and
-the existing skill-registry.json into a flat dict a script can query with
-plain dict lookups -- no file I/O, no parsing, no model inference per query.
+overlap-resolution notes, transcribed into manifest/skill-relations.json),
+the existing skill-registry.json, and the wider reference catalog (ECC and
+ComposioHQ/awesome-claude-skills metadata, from manifest/reference-skills.json)
+into a flat dict a script can query with plain dict lookups -- no file I/O,
+no parsing, no model inference per query.
+
+Every skill carries a trust_status:
+  - "installed"        -- one of this repo's own skills. Directly usable.
+  - "reference_only"    -- known to exist in ECC or ComposioHQ, name+one-line
+                           description only. NOT installed, NOT invocable,
+                           NOT formation-eligible until individually promoted
+                           (hash-pinned, license-checked, blocked-surfaces
+                           declared -- see AGK's ADR-0007/ADR-0008).
+  - "reference_only_aggregate" -- same as above, but one entry standing in for
+                           many near-identical items (the 832 Composio
+                           per-app automation skills) to avoid diluting
+                           search relevance with near-duplicates.
+manifest/reference-skills.json documents this boundary in full; this script
+only reads it, it never grants a reference entry any new capability.
 
 Run: python scripts/build_resolution_index.py
 Safe to re-run: always overwrites manifest/skill-resolution-index.json.
@@ -20,6 +37,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = ROOT / "skill-registry.json"
 RELATIONS_PATH = ROOT / "manifest" / "skill-relations.json"
+REFERENCE_PATH = ROOT / "manifest" / "reference-skills.json"
 OUTPUT_PATH = ROOT / "manifest" / "skill-resolution-index.json"
 
 STOPWORDS = {
@@ -44,6 +62,7 @@ def load_json(path: Path) -> dict:
 def build() -> dict:
     registry = load_json(REGISTRY_PATH)
     relations = load_json(RELATIONS_PATH)
+    reference = load_json(REFERENCE_PATH) if REFERENCE_PATH.exists() else {"entries": []}
 
     skills_in: dict = registry.get("skills", {})
     cross_cutting = {e["skill"]: e["note"] for e in relations.get("cross_cutting_modifiers", [])}
@@ -78,12 +97,53 @@ def build() -> dict:
             "description": description,
             "category": category,
             "invoke": invoke,
+            "trust_status": "installed",
             "cross_cutting": slug in cross_cutting,
             "cross_cutting_note": cross_cutting.get(slug),
             "catalog_cluster": cluster_of.get(slug),
             "relations": edges_by_skill.get(slug, []),
         }
 
+        tokens = tokenize(name.replace("-", " ")) | tokenize(description)
+        for tok in tokens:
+            keyword_index.setdefault(tok, []).append(slug)
+
+    reference_count = 0
+    skipped_collisions: list[str] = []
+    for entry in reference.get("entries", []):
+        slug = entry["slug"]
+        if slug in out_skills:
+            # An installed skill already owns this slug (e.g. ecc-security-scan
+            # is both this repo's promoted adaptation AND the raw ECC source's
+            # own slug once prefixed). Never let a reference_only entry
+            # overwrite an installed one -- installed status is a stronger,
+            # already-reviewed claim.
+            skipped_collisions.append(slug)
+            continue
+        name = entry.get("name", slug)
+        description = entry.get("description", "")
+        trust_status = entry.get("trust_status", "reference_only")
+
+        out_skills[slug] = {
+            "name": name,
+            "dir": None,
+            "description": description,
+            "category": entry.get("source_repo"),
+            "invoke": None,
+            "trust_status": trust_status,
+            "cross_cutting": False,
+            "cross_cutting_note": None,
+            "catalog_cluster": None,
+            "relations": [],
+            "source_repo": entry.get("source_repo"),
+            "source_path": entry.get("source_path"),
+        }
+        if trust_status == "reference_only_aggregate":
+            out_skills[slug]["aggregate_app_count"] = entry.get("app_count")
+        reference_count += 1
+
+        # Index name + description only -- never the aggregate's app_slugs list,
+        # which would otherwise inject ~832 near-duplicate keyword contributions.
         tokens = tokenize(name.replace("-", " ")) | tokenize(description)
         for tok in tokens:
             keyword_index.setdefault(tok, []).append(slug)
@@ -98,8 +158,12 @@ def build() -> dict:
         "sources": {
             "registry": "skill-registry.json",
             "relations": "manifest/skill-relations.json (hand-transcribed from CATALOG.md)",
+            "reference": "manifest/reference-skills.json (ECC + ComposioHQ metadata, reference_only)",
         },
         "skill_count": len(out_skills),
+        "installed_count": len(skills_in),
+        "reference_count": reference_count,
+        "reference_collisions_skipped": skipped_collisions,
         "keyword_count": len(keyword_index),
         "edge_count": len(relations.get("edges", [])),
         "skills": out_skills,
@@ -115,9 +179,15 @@ def main() -> int:
     )
     print(
         f"Wrote {OUTPUT_PATH} "
-        f"({index['skill_count']} skills, {index['keyword_count']} keywords, "
+        f"({index['installed_count']} installed + {index['reference_count']} reference_only "
+        f"= {index['skill_count']} entries, {index['keyword_count']} keywords, "
         f"{index['edge_count']} composability edges)"
     )
+    if index["reference_collisions_skipped"]:
+        print(
+            "  skipped reference entries (slug already installed, installed wins): "
+            + ", ".join(index["reference_collisions_skipped"])
+        )
     return 0
 
 

@@ -8,9 +8,16 @@ and how they're documented to combine. It does not and cannot make the next
 step (actually reading and applying a skill's instructions) sub-millisecond;
 that step requires model reasoning, which this script has no part in.
 
+Two trust tiers are mixed in every search (Tier 1: wide reference discovery)
+but ranked and labeled apart (Tier 2: narrow, formation-eligible):
+  - installed              -- this repo's own skills. Directly usable now.
+  - reference_only(_aggregate) -- known to exist in ECC or ComposioHQ, name +
+      one-line description only. NOT installed, NOT invocable as-is. Use
+      --installed-only to see just what's actually usable right now.
+
 Usage:
     python scripts/resolve_skills.py "audit my site for accessibility issues"
-    python scripts/resolve_skills.py --top 3 "diagram our AWS architecture"
+    python scripts/resolve_skills.py --top 3 --installed-only "diagram our AWS architecture"
     python scripts/resolve_skills.py --benchmark 200 "fix a flaky test"
 """
 
@@ -36,7 +43,10 @@ def load_index() -> dict:
     return json.loads(INDEX_PATH.read_text(encoding="utf-8"))
 
 
-def resolve(index: dict, query: str, top: int) -> list[tuple[str, float]]:
+TRUST_RANK = {"installed": 2, "reference_only": 1, "reference_only_aggregate": 0}
+
+
+def resolve(index: dict, query: str, top: int, installed_only: bool = False) -> list[tuple[str, float]]:
     tokens = tokenize(query)
     keyword_index: dict[str, list[str]] = index["keyword_index"]
     skills: dict[str, dict] = index["skills"]
@@ -51,15 +61,35 @@ def resolve(index: dict, query: str, top: int) -> list[tuple[str, float]]:
         if slug in query_lower or rec["name"].lower() in query_lower:
             scores[slug] = scores.get(slug, 0.0) + 5.0
 
-    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    if installed_only:
+        scores = {slug: s for slug, s in scores.items() if skills[slug]["trust_status"] == "installed"}
+
+    # Relevance first -- a highly-relevant reference_only match must outrank a
+    # weakly-relevant installed one, or this stops being an honest discovery
+    # tool. Trust tier only breaks a tie between equally relevant candidates.
+    ranked = sorted(
+        scores.items(),
+        key=lambda kv: (kv[1], TRUST_RANK.get(skills[kv[0]]["trust_status"], 0)),
+        reverse=True,
+    )
     return ranked[:top]
 
 
 def format_result(index: dict, slug: str, score: float) -> str:
     rec = index["skills"][slug]
-    lines = [f"  {slug}  (score {score:g}, cluster: {rec['catalog_cluster'] or 'uncataloged'})"]
+    status = rec["trust_status"]
+    if status == "installed":
+        banner = "INSTALLED -- directly usable"
+    elif status == "reference_only_aggregate":
+        banner = f"REFERENCE ONLY (aggregate of {rec.get('aggregate_app_count', '?')} items) -- NOT invocable, requires individual promotion"
+    else:
+        banner = f"REFERENCE ONLY ({rec.get('source_repo', 'external')}) -- NOT installed, NOT invocable until promoted"
+
+    lines = [f"  {slug}  (score {score:g}, cluster: {rec['catalog_cluster'] or 'uncataloged'})  [{banner}]"]
     if rec.get("invoke"):
         lines.append(f"    invoke: {rec['invoke']}")
+    if rec.get("source_path"):
+        lines.append(f"    source: {rec.get('source_repo')} :: {rec['source_path']}")
     if rec.get("description"):
         desc = rec["description"]
         lines.append(f"    {desc[:200]}{'...' if len(desc) > 200 else ''}")
@@ -68,7 +98,7 @@ def format_result(index: dict, slug: str, score: float) -> str:
     for rel in rec.get("relations", []):
         others = ", ".join(rel["with"])
         lines.append(f"    [{rel['relation']}] with {others}: {rel['note']}")
-    if not rec.get("relations") and not rec.get("cross_cutting"):
+    if status == "installed" and not rec.get("relations") and not rec.get("cross_cutting"):
         lines.append("    (no cataloged composability relation -- see CATALOG.md's uncataloged_note)")
     return "\n".join(lines)
 
@@ -77,6 +107,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("query", nargs="*", help="free-text description of the situation")
     parser.add_argument("--top", type=int, default=5, help="max candidates to show (default 5)")
+    parser.add_argument("--installed-only", action="store_true", help="only show installed (Tier 2, formation-eligible) skills, hide reference_only candidates")
     parser.add_argument("--benchmark", type=int, default=0, metavar="N", help="repeat the resolve N times and report timing stats instead of results")
     args = parser.parse_args()
 
@@ -92,9 +123,9 @@ def main() -> int:
         samples_us = []
         for _ in range(args.benchmark):
             t0 = time.perf_counter()
-            resolve(index, query, args.top)
+            resolve(index, query, args.top, args.installed_only)
             samples_us.append((time.perf_counter() - t0) * 1_000_000)
-        print(f"index load: {load_elapsed_ms:.3f} ms (one-time, {index['skill_count']} skills, {index['keyword_count']} keywords)")
+        print(f"index load: {load_elapsed_ms:.3f} ms (one-time, {index['installed_count']} installed + {index['reference_count']} reference = {index['skill_count']} entries, {index['keyword_count']} keywords)")
         print(f"resolve() over {args.benchmark} runs, query={query!r}:")
         print(f"  min:    {min(samples_us):.2f} us")
         print(f"  median: {statistics.median(samples_us):.2f} us")
@@ -103,7 +134,7 @@ def main() -> int:
         return 0
 
     t0 = time.perf_counter()
-    results = resolve(index, query, args.top)
+    results = resolve(index, query, args.top, args.installed_only)
     elapsed_us = (time.perf_counter() - t0) * 1_000_000
 
     print(f"query: {query!r}")
