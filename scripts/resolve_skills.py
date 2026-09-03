@@ -3,6 +3,17 @@ against manifest/skill-resolution-index.json and prints candidate skills
 plus any known composability relations, ranked, without reading CATALOG.md
 or any SKILL.md.
 
+Also resolves FORMATIONS -- assembled, multi-skill shapes (lead + routed
+pool, parallel group, ordered sequence, or peer compose) derived directly
+from skill-relations.json's compose/sequential/orchestrator/
+run_all_applicable edges. A formation match is printed as ONE shape with
+explicit member roles, not as N separate candidate cards you have to
+mentally merge yourself -- see CATALOG.md's "Compiled fast path" section
+for why that distinction matters. Edges that are really "pick one of
+these, not several" (disambiguate_by_*, default_over, authoritative_over,
+opt_in_only) are deliberately NOT formations; they stay attached to
+individual skill results below.
+
 This speeds up *discovery* only -- finding which skill(s) plausibly apply
 and how they're documented to combine. It does not and cannot make the next
 step (actually reading and applying a skill's instructions) sub-millisecond;
@@ -75,6 +86,32 @@ def resolve(index: dict, query: str, top: int, installed_only: bool = False) -> 
     return ranked[:top]
 
 
+def resolve_formations(index: dict, query: str, top: int) -> list[tuple[str, float]]:
+    tokens = tokenize(query)
+    formation_keywords: dict[str, list[str]] = index.get("formation_keyword_index", {})
+
+    scores: dict[str, float] = {}
+    for tok in tokens:
+        for fid in formation_keywords.get(tok, ()):
+            scores[fid] = scores.get(fid, 0.0) + 1.0
+
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    return ranked[:top]
+
+
+def format_formation(index: dict, fid: str, score: float) -> str:
+    f = index["formations"][fid]
+    lines = [f"  FORMATION [{f['shape']}] {f['id']}  (score {score:g})"]
+    lines.append(f"    {f['note']}")
+    for m in f["members"]:
+        lines.append(f"      - {m['skill']}  [{m['role']}]")
+    cross = index.get("cross_cutting_modifiers", [])
+    if cross:
+        names = ", ".join(c["skill"] for c in cross)
+        lines.append(f"    cross-cutting modifiers available (apply throughout, not a member): {names}")
+    return "\n".join(lines)
+
+
 def format_result(index: dict, slug: str, score: float) -> str:
     rec = index["skills"][slug]
     status = rec["trust_status"]
@@ -107,6 +144,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("query", nargs="*", help="free-text description of the situation")
     parser.add_argument("--top", type=int, default=5, help="max candidates to show (default 5)")
+    parser.add_argument("--top-formations", type=int, default=2, help="max formations to show (default 2)")
+    parser.add_argument("--no-formations", action="store_true", help="skip formation resolution, show individual candidates only")
     parser.add_argument("--installed-only", action="store_true", help="only show installed (Tier 2, formation-eligible) skills, hide reference_only candidates")
     parser.add_argument("--benchmark", type=int, default=0, metavar="N", help="repeat the resolve N times and report timing stats instead of results")
     args = parser.parse_args()
@@ -119,14 +158,19 @@ def main() -> int:
     index = load_index()
     load_elapsed_ms = (time.perf_counter() - load_start) * 1000
 
+    def full_resolve():
+        formation_hits = [] if args.no_formations else resolve_formations(index, query, args.top_formations)
+        skill_hits = resolve(index, query, args.top, args.installed_only)
+        return formation_hits, skill_hits
+
     if args.benchmark:
         samples_us = []
         for _ in range(args.benchmark):
             t0 = time.perf_counter()
-            resolve(index, query, args.top, args.installed_only)
+            full_resolve()
             samples_us.append((time.perf_counter() - t0) * 1_000_000)
-        print(f"index load: {load_elapsed_ms:.3f} ms (one-time, {index['installed_count']} installed + {index['reference_count']} reference = {index['skill_count']} entries, {index['keyword_count']} keywords)")
-        print(f"resolve() over {args.benchmark} runs, query={query!r}:")
+        print(f"index load: {load_elapsed_ms:.3f} ms (one-time, {index['installed_count']} installed + {index['reference_count']} reference = {index['skill_count']} entries, {index['keyword_count']} keywords, {index['formation_count']} formations)")
+        print(f"formation + skill resolve() over {args.benchmark} runs, query={query!r}:")
         print(f"  min:    {min(samples_us):.2f} us")
         print(f"  median: {statistics.median(samples_us):.2f} us")
         print(f"  mean:   {statistics.mean(samples_us):.2f} us")
@@ -134,17 +178,25 @@ def main() -> int:
         return 0
 
     t0 = time.perf_counter()
-    results = resolve(index, query, args.top, args.installed_only)
+    formation_hits, skill_hits = full_resolve()
     elapsed_us = (time.perf_counter() - t0) * 1_000_000
 
     print(f"query: {query!r}")
     print(f"index load: {load_elapsed_ms:.3f} ms (one-time) | resolve: {elapsed_us:.2f} us (this lookup, index already in memory)")
-    if not results:
+
+    if formation_hits:
+        print(f"top {len(formation_hits)} formation(s) -- assembled shape, not individual picks:")
+        for fid, score in formation_hits:
+            print(format_formation(index, fid, score))
+        print()
+
+    if not skill_hits and not formation_hits:
         print("no keyword matches -- try different phrasing, or check CATALOG.md / ComposioHQ/awesome-claude-skills directly")
         return 0
-    print(f"top {len(results)} candidate(s):")
-    for slug, score in results:
-        print(format_result(index, slug, score))
+    if skill_hits:
+        print(f"top {len(skill_hits)} individual candidate(s) (includes formation members and anything not part of a formation):")
+        for slug, score in skill_hits:
+            print(format_result(index, slug, score))
     return 0
 
 

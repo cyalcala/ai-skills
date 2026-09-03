@@ -15,7 +15,22 @@ python scripts/resolve_skills.py "audit my site for accessibility and performanc
 python scripts/resolve_skills.py --benchmark 500 "diagram our AWS architecture"   # timing proof
 ```
 
-Measured on this machine (`--benchmark 500`, median of 500 runs, one-time index load excluded): **~200–350 microseconds per query across 531 entries** — genuinely sub-millisecond, by roughly 3–5x headroom, not just "fast." That's the lookup only: matching free text against every entry's name/description and returning the cataloged composability notes for whatever matches. It is not, and can't be, how long it takes to actually *read and apply* the matched skill — that step still needs a model reading natural language, which doesn't run in microseconds. Compression and speed apply to *discovery*; judgment still applies to *use*. Regenerate the compiled index after adding a skill or editing `manifest/skill-relations.json`.
+Measured on this machine (`--benchmark 1000`, median of 1000 runs, one-time index load excluded): **~200–250 microseconds per query across 531 entries and 19 formations** — genuinely sub-millisecond, by roughly 4–5x headroom, not just "fast." That's the lookup only: matching free text against every entry's name/description and returning the cataloged composability notes for whatever matches. It is not, and can't be, how long it takes to actually *read and apply* the matched skill — that step still needs a model reading natural language, which doesn't run in microseconds. Compression and speed apply to *discovery*; judgment still applies to *use*. Regenerate the compiled index after adding a skill or editing `manifest/skill-relations.json`.
+
+**Formations — an assembled shape, not a list of picks.** `scripts/build_resolution_index.py` derives 19 formations directly from `skill-relations.json`'s `orchestrator`/`compose`/`sequential`/`run_all_applicable` edges (not a separate hand-written file — one source of truth, zero drift risk). Those relation types genuinely mean "use several of these together"; the other relation types (`disambiguate_by_*`, `default_over`, `authoritative_over`, `opt_in_only`) mean "pick one," and stay attached to individual skill results instead of becoming a formation. A query resolves to a single object with explicit member roles (`lead`/`routed_pool` for an orchestrator, `parallel` for a run-all group, `step_N` for a sequence, `compose_peer` for a peer split) instead of N separate cards you have to cross-reference by hand:
+
+```
+FORMATION [run_all_applicable] run_all_applicable-1  (score 4)
+  Not conflicting for a broad 'audit my site' ask -- each owns a disjoint Lighthouse category.
+    - best-practices  [parallel]
+    - performance  [parallel]
+    - core-web-vitals  [parallel]
+    - accessibility  [parallel]
+    - seo  [parallel]
+  cross-cutting modifiers available: ponytail
+```
+
+`--no-formations` skips this and shows only individual candidates (the pre-formation behavior); `--top-formations N` controls how many formation matches are shown (default 2).
 
 **Two trust tiers, mixed in every search result and labeled apart:**
 

@@ -2,6 +2,17 @@
 manifest/reference-skills.json into one fast, keyword-indexed lookup file:
 manifest/skill-resolution-index.json.
 
+Formations (the assembled-shape layer) are derived directly from
+skill-relations.json's edges -- NOT a separate hand-maintained file. An
+edge whose relation is "orchestrator", "compose", "sequential", or
+"run_all_applicable" describes skills genuinely meant to be used together
+(as opposed to "disambiguate_by_*"/"default_over"/"authoritative_over"/
+"opt_in_only" edges, which describe picking ONE of several alternatives --
+not a formation). Deriving formations from the same edges that already
+back individual skill relations means there is exactly one source of
+truth (CATALOG.md's audited prose, transcribed once into
+skill-relations.json); nothing here is invented or hand-duplicated.
+
 This is a build step, not a router: it turns prose (CATALOG.md's hand-written
 overlap-resolution notes, transcribed into manifest/skill-relations.json),
 the existing skill-registry.json, and the wider reference catalog (ECC and
@@ -59,6 +70,57 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+FORMATION_RELATIONS = {"orchestrator", "compose", "sequential", "run_all_applicable"}
+
+
+def role_for(relation: str, index: int) -> str:
+    if relation == "orchestrator":
+        return "lead" if index == 0 else "routed_pool"
+    if relation == "run_all_applicable":
+        return "parallel"
+    if relation == "sequential":
+        return f"step_{index + 1}"
+    return "compose_peer"  # relation == "compose"
+
+
+def build_formations(relations: dict) -> tuple[dict, dict]:
+    formations: dict[str, dict] = {}
+    formation_keywords: dict[str, list[str]] = {}
+    counters: dict[str, int] = {}
+
+    for edge in relations.get("edges", []):
+        relation = edge["relation"]
+        if relation not in FORMATION_RELATIONS:
+            continue
+        counters[relation] = counters.get(relation, 0) + 1
+        fid = f"{relation}-{counters[relation]}"
+        members = edge["members"]
+
+        label = f"{relation}: " + " + ".join(members[:3])
+        if len(members) > 3:
+            label += f" (+{len(members) - 3} more)"
+
+        formations[fid] = {
+            "id": fid,
+            "shape": relation,
+            "label": label,
+            "members": [{"skill": m, "role": role_for(relation, i)} for i, m in enumerate(members)],
+            "note": edge["note"],
+        }
+
+        tokens = tokenize(label)
+        for m in members:
+            tokens |= tokenize(m.replace("-", " "))
+        tokens |= tokenize(edge["note"])
+        for tok in tokens:
+            formation_keywords.setdefault(tok, []).append(fid)
+
+    for tok, ids in formation_keywords.items():
+        formation_keywords[tok] = sorted(set(ids))
+
+    return formations, formation_keywords
+
+
 def build() -> dict:
     registry = load_json(REGISTRY_PATH)
     relations = load_json(RELATIONS_PATH)
@@ -81,6 +143,8 @@ def build() -> dict:
                 "with": [m for m in members if m != slug],
                 "note": edge["note"],
             })
+
+    formations, formation_keyword_index = build_formations(relations)
 
     out_skills: dict[str, dict] = {}
     keyword_index: dict[str, list[str]] = {}
@@ -160,14 +224,21 @@ def build() -> dict:
             "relations": "manifest/skill-relations.json (hand-transcribed from CATALOG.md)",
             "reference": "manifest/reference-skills.json (ECC + ComposioHQ metadata, reference_only)",
         },
+        "cross_cutting_modifiers": [
+            {"skill": e["skill"], "note": e["note"]}
+            for e in relations.get("cross_cutting_modifiers", [])
+        ],
         "skill_count": len(out_skills),
         "installed_count": len(skills_in),
         "reference_count": reference_count,
         "reference_collisions_skipped": skipped_collisions,
         "keyword_count": len(keyword_index),
         "edge_count": len(relations.get("edges", [])),
+        "formation_count": len(formations),
         "skills": out_skills,
         "keyword_index": keyword_index,
+        "formations": formations,
+        "formation_keyword_index": formation_keyword_index,
     }
 
 
@@ -181,7 +252,7 @@ def main() -> int:
         f"Wrote {OUTPUT_PATH} "
         f"({index['installed_count']} installed + {index['reference_count']} reference_only "
         f"= {index['skill_count']} entries, {index['keyword_count']} keywords, "
-        f"{index['edge_count']} composability edges)"
+        f"{index['edge_count']} composability edges, {index['formation_count']} formations)"
     )
     if index["reference_collisions_skipped"]:
         print(

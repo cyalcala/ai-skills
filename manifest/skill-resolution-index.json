@@ -1,6 +1,1215 @@
 {
+  "cross_cutting_modifiers": [
+    {
+      "note": "Applies its minimalism ladder within whatever process/implementation skill is running -- e.g. brainstorming still happens, but every proposal is evaluated through the 'does this need to exist?' lens. Never a replacement for the skill it modifies.",
+      "skill": "ponytail"
+    }
+  ],
   "edge_count": 50,
-  "generated_at_utc": "2026-09-03T12:00:36Z",
+  "formation_count": 19,
+  "formation_keyword_index": {
+    "accessibility": [
+      "compose-1",
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "action": [
+      "sequential-3"
+    ],
+    "actual": [
+      "compose-2"
+    ],
+    "additions": [
+      "orchestrator-1"
+    ],
+    "adr": [
+      "sequential-4"
+    ],
+    "adrs": [
+      "sequential-4"
+    ],
+    "agent": [
+      "compose-5"
+    ],
+    "agents": [
+      "compose-5",
+      "compose-6",
+      "orchestrator-2"
+    ],
+    "all": [
+      "run_all_applicable-1"
+    ],
+    "animation": [
+      "orchestrator-1",
+      "sequential-1"
+    ],
+    "api": [
+      "sequential-4"
+    ],
+    "applicable": [
+      "run_all_applicable-1"
+    ],
+    "apply": [
+      "compose-10",
+      "sequential-5",
+      "sequential-6"
+    ],
+    "architecture": [
+      "compose-1"
+    ],
+    "artifacts": [
+      "compose-9"
+    ],
+    "ask": [
+      "run_all_applicable-1"
+    ],
+    "astro": [
+      "compose-9"
+    ],
+    "audio": [
+      "orchestrator-1"
+    ],
+    "audit": [
+      "compose-3",
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "auto": [
+      "compose-10"
+    ],
+    "automation": [
+      "compose-8",
+      "sequential-6"
+    ],
+    "avatar": [
+      "compose-10"
+    ],
+    "backing": [
+      "compose-3"
+    ],
+    "bans": [
+      "compose-1"
+    ],
+    "best": [
+      "compose-7",
+      "orchestrator-2",
+      "run_all_applicable-1",
+      "sequential-5"
+    ],
+    "binding": [
+      "compose-7"
+    ],
+    "both": [
+      "compose-10",
+      "compose-9",
+      "sequential-6"
+    ],
+    "brief": [
+      "orchestrator-1"
+    ],
+    "broad": [
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "browser": [
+      "compose-3",
+      "compose-4"
+    ],
+    "budget": [
+      "orchestrator-1"
+    ],
+    "bugs": [
+      "compose-4"
+    ],
+    "build": [
+      "sequential-1"
+    ],
+    "calls": [
+      "compose-6"
+    ],
+    "category": [
+      "run_all_applicable-1"
+    ],
+    "chosen": [
+      "sequential-2"
+    ],
+    "class": [
+      "compose-5"
+    ],
+    "cli": [
+      "compose-7"
+    ],
+    "cloudflare": [
+      "compose-5",
+      "orchestrator-2"
+    ],
+    "code": [
+      "compose-2",
+      "sequential-3"
+    ],
+    "commands": [
+      "compose-8"
+    ],
+    "commit": [
+      "compose-9"
+    ],
+    "complementary": [
+      "compose-10",
+      "compose-2",
+      "compose-5",
+      "compose-6",
+      "sequential-1"
+    ],
+    "complexity": [
+      "sequential-3"
+    ],
+    "component": [
+      "compose-1"
+    ],
+    "compose": [
+      "compose-1",
+      "compose-10",
+      "compose-2",
+      "compose-3",
+      "compose-4",
+      "compose-5",
+      "compose-6",
+      "compose-7",
+      "compose-8",
+      "compose-9"
+    ],
+    "concern": [
+      "compose-7"
+    ],
+    "concrete": [
+      "compose-4"
+    ],
+    "conflict": [
+      "compose-9",
+      "sequential-1",
+      "sequential-2"
+    ],
+    "conflicting": [
+      "run_all_applicable-1"
+    ],
+    "constraint": [
+      "compose-1"
+    ],
+    "convention": [
+      "compose-9"
+    ],
+    "core": [
+      "run_all_applicable-1"
+    ],
+    "creative": [
+      "compose-1"
+    ],
+    "cross": [
+      "compose-7"
+    ],
+    "cutting": [
+      "compose-7"
+    ],
+    "dashboards": [
+      "compose-1"
+    ],
+    "debugging": [
+      "compose-4"
+    ],
+    "decides": [
+      "compose-2",
+      "sequential-1",
+      "sequential-2"
+    ],
+    "decision": [
+      "sequential-4"
+    ],
+    "dedicated": [
+      "orchestrator-2"
+    ],
+    "deep": [
+      "sequential-5"
+    ],
+    "defined": [
+      "compose-8"
+    ],
+    "delegation": [
+      "compose-2"
+    ],
+    "deploy": [
+      "compose-8"
+    ],
+    "design": [
+      "compose-1",
+      "compose-10",
+      "orchestrator-1",
+      "sequential-1",
+      "sequential-2",
+      "sequential-4"
+    ],
+    "detail": [
+      "sequential-5"
+    ],
+    "devtools": [
+      "compose-3",
+      "compose-4"
+    ],
+    "dial": [
+      "sequential-1"
+    ],
+    "different": [
+      "compose-9"
+    ],
+    "direction": [
+      "compose-1"
+    ],
+    "disjoint": [
+      "run_all_applicable-1"
+    ],
+    "documentation": [
+      "sequential-4"
+    ],
+    "door": [
+      "orchestrator-2"
+    ],
+    "durable": [
+      "compose-7",
+      "orchestrator-2"
+    ],
+    "email": [
+      "compose-5",
+      "orchestrator-2"
+    ],
+    "emil": [
+      "sequential-1"
+    ],
+    "eng": [
+      "sequential-1"
+    ],
+    "engineering": [
+      "compose-1",
+      "orchestrator-1"
+    ],
+    "error": [
+      "compose-4"
+    ],
+    "evidence": [
+      "compose-3"
+    ],
+    "exact": [
+      "compose-8"
+    ],
+    "execution": [
+      "compose-6"
+    ],
+    "exists": [
+      "compose-10"
+    ],
+    "fast": [
+      "sequential-1"
+    ],
+    "file": [
+      "compose-10"
+    ],
+    "findings": [
+      "compose-3"
+    ],
+    "first": [
+      "sequential-4"
+    ],
+    "flags": [
+      "sequential-3"
+    ],
+    "floor": [
+      "compose-1"
+    ],
+    "focused": [
+      "orchestrator-1"
+    ],
+    "follow": [
+      "sequential-3"
+    ],
+    "framer": [
+      "orchestrator-1",
+      "sequential-1"
+    ],
+    "front": [
+      "orchestrator-2"
+    ],
+    "frontend": [
+      "compose-1",
+      "orchestrator-1",
+      "sequential-2"
+    ],
+    "gates": [
+      "compose-4"
+    ],
+    "gathers": [
+      "compose-3"
+    ],
+    "generative": [
+      "orchestrator-1"
+    ],
+    "git": [
+      "compose-9"
+    ],
+    "govern": [
+      "compose-9"
+    ],
+    "governs": [
+      "compose-1",
+      "compose-6",
+      "sequential-2"
+    ],
+    "gsap": [
+      "orchestrator-1",
+      "sequential-1"
+    ],
+    "hand": [
+      "orchestrator-2"
+    ],
+    "hard": [
+      "compose-1"
+    ],
+    "heygen": [
+      "compose-10"
+    ],
+    "hold": [
+      "compose-9"
+    ],
+    "hook": [
+      "compose-5"
+    ],
+    "how": [
+      "sequential-1"
+    ],
+    "identity": [
+      "compose-10"
+    ],
+    "impeccable": [
+      "orchestrator-1"
+    ],
+    "implementation": [
+      "sequential-1",
+      "sequential-2"
+    ],
+    "inside": [
+      "compose-1",
+      "compose-8"
+    ],
+    "inspect": [
+      "compose-4"
+    ],
+    "intensity": [
+      "sequential-1"
+    ],
+    "interface": [
+      "sequential-4"
+    ],
+    "invokes": [
+      "compose-10"
+    ],
+    "issues": [
+      "sequential-3"
+    ],
+    "just": [
+      "compose-1"
+    ],
+    "justify": [
+      "orchestrator-1"
+    ],
+    "landing": [
+      "compose-1",
+      "sequential-1"
+    ],
+    "launch": [
+      "sequential-6"
+    ],
+    "lighthouse": [
+      "run_all_applicable-1"
+    ],
+    "linked": [
+      "sequential-1"
+    ],
+    "live": [
+      "compose-3"
+    ],
+    "localize": [
+      "compose-4"
+    ],
+    "mechanics": [
+      "compose-5",
+      "compose-7",
+      "sequential-6"
+    ],
+    "mechanism": [
+      "compose-2"
+    ],
+    "media": [
+      "orchestrator-1"
+    ],
+    "message": [
+      "compose-9"
+    ],
+    "migration": [
+      "compose-7"
+    ],
+    "more": [
+      "orchestrator-1",
+      "orchestrator-2",
+      "run_all_applicable-1"
+    ],
+    "motion": [
+      "sequential-1"
+    ],
+    "names": [
+      "orchestrator-2"
+    ],
+    "narrowest": [
+      "orchestrator-1"
+    ],
+    "objects": [
+      "compose-7",
+      "orchestrator-2"
+    ],
+    "off": [
+      "orchestrator-2"
+    ],
+    "once": [
+      "orchestrator-2",
+      "sequential-2"
+    ],
+    "ones": [
+      "run_all_applicable-1"
+    ],
+    "only": [
+      "compose-5",
+      "orchestrator-1",
+      "orchestrator-2",
+      "sequential-1",
+      "sequential-3"
+    ],
+    "orchestration": [
+      "compose-6"
+    ],
+    "orchestrator": [
+      "orchestrator-1",
+      "orchestrator-2"
+    ],
+    "other": [
+      "compose-6"
+    ],
+    "outside": [
+      "compose-1"
+    ],
+    "owns": [
+      "compose-5",
+      "compose-7",
+      "run_all_applicable-1",
+      "sequential-6"
+    ],
+    "page": [
+      "sequential-1"
+    ],
+    "pages": [
+      "compose-1"
+    ],
+    "performance": [
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "performs": [
+      "sequential-3"
+    ],
+    "phase": [
+      "compose-4",
+      "orchestrator-1"
+    ],
+    "picking": [
+      "run_all_applicable-1"
+    ],
+    "pipeline": [
+      "compose-8",
+      "sequential-6"
+    ],
+    "points": [
+      "compose-5"
+    ],
+    "portfolios": [
+      "compose-1"
+    ],
+    "postgres": [
+      "sequential-5"
+    ],
+    "practices": [
+      "compose-7",
+      "orchestrator-2",
+      "run_all_applicable-1",
+      "sequential-5"
+    ],
+    "process": [
+      "compose-4",
+      "sequential-6"
+    ],
+    "product": [
+      "compose-1",
+      "compose-7",
+      "orchestrator-2",
+      "sequential-5"
+    ],
+    "quality": [
+      "compose-2",
+      "compose-3",
+      "orchestrator-1",
+      "sequential-3"
+    ],
+    "rather": [
+      "run_all_applicable-1"
+    ],
+    "readiness": [
+      "sequential-6"
+    ],
+    "real": [
+      "compose-9",
+      "sequential-2",
+      "sequential-6"
+    ],
+    "receive": [
+      "compose-5"
+    ],
+    "record": [
+      "sequential-4"
+    ],
+    "recovery": [
+      "compose-4"
+    ],
+    "redesigns": [
+      "compose-1"
+    ],
+    "refactor": [
+      "sequential-3"
+    ],
+    "reports": [
+      "compose-3"
+    ],
+    "request": [
+      "orchestrator-1"
+    ],
+    "requesting": [
+      "compose-2"
+    ],
+    "requests": [
+      "sequential-1"
+    ],
+    "review": [
+      "compose-2",
+      "sequential-3"
+    ],
+    "right": [
+      "sequential-2"
+    ],
+    "rubric": [
+      "compose-2"
+    ],
+    "run": [
+      "run_all_applicable-1"
+    ],
+    "runtime": [
+      "compose-3"
+    ],
+    "sandbox": [
+      "compose-6",
+      "orchestrator-2"
+    ],
+    "sandboxed": [
+      "compose-6"
+    ],
+    "schema": [
+      "sequential-5"
+    ],
+    "scope": [
+      "compose-1"
+    ],
+    "scroll": [
+      "orchestrator-1",
+      "sequential-1"
+    ],
+    "scrolling": [
+      "orchestrator-1"
+    ],
+    "sdk": [
+      "compose-5",
+      "compose-6",
+      "orchestrator-2"
+    ],
+    "send": [
+      "compose-5"
+    ],
+    "seo": [
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "separate": [
+      "sequential-3"
+    ],
+    "sequence": [
+      "compose-10",
+      "sequential-1",
+      "sequential-5",
+      "sequential-6"
+    ],
+    "sequential": [
+      "sequential-1",
+      "sequential-2",
+      "sequential-3",
+      "sequential-4",
+      "sequential-5",
+      "sequential-6"
+    ],
+    "service": [
+      "compose-5",
+      "orchestrator-2"
+    ],
+    "sets": [
+      "sequential-1"
+    ],
+    "shadcn": [
+      "sequential-2"
+    ],
+    "shape": [
+      "compose-7"
+    ],
+    "shipping": [
+      "sequential-6"
+    ],
+    "simplification": [
+      "sequential-3"
+    ],
+    "simultaneously": [
+      "compose-9"
+    ],
+    "site": [
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "skill": [
+      "compose-1",
+      "compose-4",
+      "compose-7",
+      "orchestrator-1",
+      "orchestrator-2",
+      "sequential-1",
+      "sequential-2"
+    ],
+    "smooth": [
+      "orchestrator-1"
+    ],
+    "specific": [
+      "orchestrator-1"
+    ],
+    "split": [
+      "compose-7"
+    ],
+    "sql": [
+      "sequential-5"
+    ],
+    "step": [
+      "compose-4"
+    ],
+    "steps": [
+      "compose-8"
+    ],
+    "structures": [
+      "compose-3"
+    ],
+    "supabase": [
+      "orchestrator-2",
+      "sequential-5"
+    ],
+    "supplies": [
+      "compose-1",
+      "compose-2",
+      "compose-4",
+      "sequential-1"
+    ],
+    "system": [
+      "sequential-2"
+    ],
+    "systematic": [
+      "compose-4"
+    ],
+    "taste": [
+      "compose-1",
+      "orchestrator-1",
+      "sequential-1",
+      "sequential-2"
+    ],
+    "testing": [
+      "compose-3",
+      "compose-4"
+    ],
+    "them": [
+      "compose-1",
+      "compose-3",
+      "orchestrator-1"
+    ],
+    "title": [
+      "compose-9"
+    ],
+    "together": [
+      "compose-6"
+    ],
+    "tooling": [
+      "compose-4"
+    ],
+    "traps": [
+      "sequential-5"
+    ],
+    "versioning": [
+      "compose-9"
+    ],
+    "via": [
+      "sequential-4"
+    ],
+    "video": [
+      "compose-10"
+    ],
+    "vitals": [
+      "run_all_applicable-1"
+    ],
+    "web": [
+      "compose-3",
+      "orchestrator-1",
+      "run_all_applicable-1"
+    ],
+    "whether": [
+      "sequential-1",
+      "sequential-2"
+    ],
+    "why": [
+      "sequential-1"
+    ],
+    "wide": [
+      "sequential-5"
+    ],
+    "wins": [
+      "sequential-1"
+    ],
+    "within": [
+      "compose-1",
+      "sequential-1"
+    ],
+    "workers": [
+      "compose-7",
+      "orchestrator-2"
+    ],
+    "workflow": [
+      "compose-9",
+      "sequential-5"
+    ],
+    "wrangler": [
+      "compose-7",
+      "compose-8",
+      "orchestrator-2"
+    ],
+    "writer": [
+      "compose-9"
+    ],
+    "yet": [
+      "compose-10"
+    ]
+  },
+  "formations": {
+    "compose-1": {
+      "id": "compose-1",
+      "label": "compose: frontend-design + taste-skill + frontend-ui-engineering",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "frontend-design"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "taste-skill"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "frontend-ui-engineering"
+        }
+      ],
+      "note": "Inside taste-skill's scope (landing pages/portfolios/redesigns): taste-skill's hard bans are the constraint floor, frontend-design supplies creative direction within them, frontend-ui-engineering governs component architecture/accessibility. Outside that scope (dashboards/product UI): just frontend-design + frontend-ui-engineering.",
+      "shape": "compose"
+    },
+    "compose-10": {
+      "id": "compose-10",
+      "label": "compose: heygen-avatar + heygen-video",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "heygen-avatar"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "heygen-video"
+        }
+      ],
+      "note": "Complementary by design -- heygen-video auto-invokes heygen-avatar when no identity file exists yet, so both apply in sequence.",
+      "shape": "compose"
+    },
+    "compose-2": {
+      "id": "compose-2",
+      "label": "compose: code-review-and-quality + requesting-code-review",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "code-review-and-quality"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "requesting-code-review"
+        }
+      ],
+      "note": "Complementary: requesting-code-review decides the delegation mechanism, code-review-and-quality supplies the actual rubric.",
+      "shape": "compose"
+    },
+    "compose-3": {
+      "id": "compose-3",
+      "label": "compose: web-quality-audit + browser-testing-with-devtools",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "web-quality-audit"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "browser-testing-with-devtools"
+        }
+      ],
+      "note": "web-quality-audit structures/reports findings; browser-testing-with-devtools gathers the live runtime evidence backing them.",
+      "shape": "compose"
+    },
+    "compose-4": {
+      "id": "compose-4",
+      "label": "compose: systematic-debugging + debugging-and-error-recovery + browser-testing-with-devtools",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "systematic-debugging"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "debugging-and-error-recovery"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "browser-testing-with-devtools"
+        }
+      ],
+      "note": "For browser UI bugs: the debugging skill supplies process/phase gates, DevTools supplies the concrete tooling for the Localize/Inspect step.",
+      "shape": "compose"
+    },
+    "compose-5": {
+      "id": "compose-5",
+      "label": "compose: agents-sdk + cloudflare-email-service",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "agents-sdk"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "cloudflare-email-service"
+        }
+      ],
+      "note": "Complementary -- email service owns send/receive mechanics, agents-sdk owns only the Agent-class hook points.",
+      "shape": "compose"
+    },
+    "compose-6": {
+      "id": "compose-6",
+      "label": "compose: agents-sdk + sandbox-sdk",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "agents-sdk"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "sandbox-sdk"
+        }
+      ],
+      "note": "Complementary, use together -- one governs orchestration, the other the sandboxed execution it calls into.",
+      "shape": "compose"
+    },
+    "compose-7": {
+      "id": "compose-7",
+      "label": "compose: workers-best-practices + wrangler + durable-objects",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "workers-best-practices"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "wrangler"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "durable-objects"
+        }
+      ],
+      "note": "Split by concern: the product skill owns binding/migration shape, wrangler owns cross-cutting CLI mechanics.",
+      "shape": "compose"
+    },
+    "compose-8": {
+      "id": "compose-8",
+      "label": "compose: ci-cd-and-automation + wrangler",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "ci-cd-and-automation"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "wrangler"
+        }
+      ],
+      "note": "Use wrangler for the exact deploy commands inside pipeline steps defined by ci-cd-and-automation.",
+      "shape": "compose"
+    },
+    "compose-9": {
+      "id": "compose-9",
+      "label": "compose: git-workflow-and-versioning + astro-pr-writer",
+      "members": [
+        {
+          "role": "compose_peer",
+          "skill": "git-workflow-and-versioning"
+        },
+        {
+          "role": "compose_peer",
+          "skill": "astro-pr-writer"
+        }
+      ],
+      "note": "Not a real conflict -- commit-message convention and PR-title convention govern different artifacts, both hold simultaneously.",
+      "shape": "compose"
+    },
+    "orchestrator-1": {
+      "id": "orchestrator-1",
+      "label": "orchestrator: web-design-os + frontend-design + frontend-ui-engineering (+7 more)",
+      "members": [
+        {
+          "role": "lead",
+          "skill": "web-design-os"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "frontend-design"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "frontend-ui-engineering"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "accessibility"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "performance"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "seo"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "web-quality-audit"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "impeccable"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "taste-skill"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "gsap-framer-scroll-animation"
+        }
+      ],
+      "note": "web-design-os for a broad site request; the narrowest focused skill for a specific phase. Use 3D/generative/audio/smooth-scrolling/AI-media additions only when the brief and budget justify them.",
+      "shape": "orchestrator"
+    },
+    "orchestrator-2": {
+      "id": "orchestrator-2",
+      "label": "orchestrator: cloudflare + agents-sdk + durable-objects (+5 more)",
+      "members": [
+        {
+          "role": "lead",
+          "skill": "cloudflare"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "agents-sdk"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "durable-objects"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "sandbox-sdk"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "cloudflare-email-service"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "workers-best-practices"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "wrangler"
+        },
+        {
+          "role": "routed_pool",
+          "skill": "supabase"
+        }
+      ],
+      "note": "cloudflare is the front door only; once it names a product, hand off to that product's dedicated skill.",
+      "shape": "orchestrator"
+    },
+    "run_all_applicable-1": {
+      "id": "run_all_applicable-1",
+      "label": "run_all_applicable: best-practices + performance + core-web-vitals (+2 more)",
+      "members": [
+        {
+          "role": "parallel",
+          "skill": "best-practices"
+        },
+        {
+          "role": "parallel",
+          "skill": "performance"
+        },
+        {
+          "role": "parallel",
+          "skill": "core-web-vitals"
+        },
+        {
+          "role": "parallel",
+          "skill": "accessibility"
+        },
+        {
+          "role": "parallel",
+          "skill": "seo"
+        }
+      ],
+      "note": "Not conflicting for a broad 'audit my site' ask -- each owns a disjoint Lighthouse category. Run all applicable ones rather than picking one.",
+      "shape": "run_all_applicable"
+    },
+    "sequential-1": {
+      "id": "sequential-1",
+      "label": "sequential: emil-design-eng + gsap-framer-scroll-animation + taste-skill",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "emil-design-eng"
+        },
+        {
+          "role": "step_2",
+          "skill": "gsap-framer-scroll-animation"
+        },
+        {
+          "role": "step_3",
+          "skill": "taste-skill"
+        }
+      ],
+      "note": "Complementary in sequence for animation requests: emil-design-eng decides whether/why/how-fast (wins on conflict), gsap-framer-scroll-animation supplies the scroll-linked implementation, taste-skill's motion dial only sets intensity within a landing-page build.",
+      "shape": "sequential"
+    },
+    "sequential-2": {
+      "id": "sequential-2",
+      "label": "sequential: taste-skill + shadcn",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "taste-skill"
+        },
+        {
+          "role": "step_2",
+          "skill": "shadcn"
+        }
+      ],
+      "note": "Not a real conflict: taste-skill/frontend-design decides whether shadcn/ui is the right system, then shadcn governs implementation once chosen.",
+      "shape": "sequential"
+    },
+    "sequential-3": {
+      "id": "sequential-3",
+      "label": "sequential: code-review-and-quality + code-simplification",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "code-review-and-quality"
+        },
+        {
+          "role": "step_2",
+          "skill": "code-simplification"
+        }
+      ],
+      "note": "Review only flags complexity issues; code-simplification is the separate follow-up action that performs the refactor.",
+      "shape": "sequential"
+    },
+    "sequential-4": {
+      "id": "sequential-4",
+      "label": "sequential: api-and-interface-design + documentation-and-adrs",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "api-and-interface-design"
+        },
+        {
+          "role": "step_2",
+          "skill": "documentation-and-adrs"
+        }
+      ],
+      "note": "Design the interface first, then record the decision via ADR.",
+      "shape": "sequential"
+    },
+    "sequential-5": {
+      "id": "sequential-5",
+      "label": "sequential: supabase + supabase-postgres-best-practices",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "supabase"
+        },
+        {
+          "role": "step_2",
+          "skill": "supabase-postgres-best-practices"
+        }
+      ],
+      "note": "Apply in sequence: supabase for workflow/product-wide traps, then supabase-postgres-best-practices for deep SQL/schema detail.",
+      "shape": "sequential"
+    },
+    "sequential-6": {
+      "id": "sequential-6",
+      "label": "sequential: ci-cd-and-automation + shipping-and-launch",
+      "members": [
+        {
+          "role": "step_1",
+          "skill": "ci-cd-and-automation"
+        },
+        {
+          "role": "step_2",
+          "skill": "shipping-and-launch"
+        }
+      ],
+      "note": "Apply both in sequence for a real launch: ci-cd-and-automation owns pipeline mechanics, shipping-and-launch owns launch-readiness process.",
+      "shape": "sequential"
+    }
+  },
+  "generated_at_utc": "2026-09-03T12:21:01Z",
   "generated_by": "scripts/build_resolution_index.py",
   "installed_count": 217,
   "keyword_count": 4004,
