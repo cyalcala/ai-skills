@@ -168,6 +168,8 @@ That relationship is one-directional and inert from this side: AGK reads specifi
 
 AGK also independently pins one file from `affaan-m/ECC` (`skills/security-scan/SKILL.md`, the AgentShield configuration-security checklist) as its first "specialist capability" source. That's the same upstream file `skills/ecc-security-scan/SKILL.md` below was adapted from — see that skill for the ai-skills-side integration.
 
+As of AGK's ADR-0008, it also pins [`ComposioHQ/awesome-claude-skills`](https://github.com/ComposioHQ/awesome-claude-skills)'s `README.md` as a second discovery catalog, complementary to this repo's own `CATALOG.md`/`skill-registry.json` — worth checking when a request needs a skill this bundle doesn't have yet. AGK's `docs/SKILLS_INTEGRATION.md` now also states a general composability rule that applies just as well here: overlapping skills should compose (the narrower one wins for the task at hand, without silently discarding the others) rather than cancel each other out. That's exactly what `CATALOG.md`'s per-cluster "Overlap resolutions" notes already do for this repo's own ~250 skills — AGK's rule is the same principle applied one layer up, across pinned *sources* instead of across skills within one source.
+
 ## Optional: OmniRoute AI gateway (`--with-omniroute`)
 
 > Real-world install notes, troubleshooting, and model-reliability findings from actually running this: [OMNIROUTE.md](OMNIROUTE.md).
